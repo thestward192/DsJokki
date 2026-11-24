@@ -92,6 +92,20 @@ export const copy = {
     title: 'REDES',
   },
 
+  player: {
+    title: 'REPRODUCTOR',
+    nothing: 'Nada sonando. Elige algo en LISTA o DISCO.',
+    loading: 'Cargando…',
+    ended: 'Fin del disco. A: otra vez',
+    spotifyNotice: 'Inicia sesión en Spotify para escucharla completa',
+    legend: 'A ▶/❚❚ · ◀ ▶ pista · ▲ ▼ ±10 s',
+    nowPlaying: 'AHORA SUENA',
+    reopen: 'ABRIR',
+    reopenLong: 'Abrir el reproductor en la consola',
+    tryOther: (p: string, other: string) => `En ${p} aún no está. Prueba en ${other} (pulsa SELECT).`,
+    error: 'No se pudo reproducir',
+  },
+
   ajustes: {
     title: 'AJUSTES',
     color: 'Color consola',

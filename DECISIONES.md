@@ -152,3 +152,34 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Efectos**: "bip" al mover el cursor, doble tono al confirmar, fundido desde negro entre pantallas y scanlines con viñeta encima. Además, clic mecánico en cada botón 3D.
 - **Accesibilidad**: todo se usa con teclado. Las filas son `<button>` reales con roles de lista o menú, los diálogos tienen `aria-live` y el texto animado tiene una copia completa para lectores de pantalla. Con el foco en un botón HTML, Enter y Espacio activan ese botón, sin disparar además el botón de la consola.
 - **Panel de depuración**: se oculta en celular mientras la consola está abierta, para no tapar los botones táctiles.
+
+---
+
+## Fase 5 — Reproducción
+
+- **Motores** (`src/player/`): `youtubeEngine.ts` y `spotifyEngine.ts` implementan la misma interfaz `PlayerEngine` (cargar, play, pausa, buscar, destruir) y avisan con eventos (`onPlaying`, `onPaused`, `onEnded`, `onTime`, `onError`). Las APIs se cargan bajo demanda, solo al reproducir por primera vez. Los tipos de cada API se declaran a mano, sin instalar `@types/*`.
+  - **YouTube**: IFrame Player API sobre `youtube-nocookie.com`, `controls=0` (los controles son nuestros), `playsinline` para iOS. La posición se consulta cada 250 ms. Los errores (vídeo privado, no embebible…) se muestran en el reproductor.
+  - **Spotify**: Embed iFrame API. Su API no avisa del final de la canción: se detecta cuando llega al final y se pausa. Sin sesión iniciada solo suena una vista previa de 30–60 s, y el reproductor lo avisa: "Inicia sesión en Spotify para escucharla completa".
+- **Store** (`usePlayerStore`): canción actual, plataforma, estado, posición y duración.
+  - **Al terminar una canción pasa a la siguiente** que tenga ID en esa plataforma (orden del disco), tanto con "disco completo" como con una canción suelta.
+  - "Anterior" vuelve al principio si la canción lleva más de 3 s, como en cualquier reproductor.
+- **Sin IDs**: si la plataforma elegida no tiene el ID, aparece "Próximamente…". Si la otra plataforma sí lo tiene, se sugiere: "En YOUTUBE aún no está. Prueba en SPOTIFY (pulsa SELECT)".
+- **Reproductor propio** (vista `player` de JOKKI OS): título, estado, visualizador al ritmo, barra de progreso pixelada (clic para saltar), tiempo actual/total y ◀◀ ▶/❚❚ ▶▶.
+  - Teclado: A = play/pausa, ◀ ▶ = pista anterior/siguiente, ▲ ▼ = ±10 s, B = volver al inicio (la música sigue).
+  - Al empezar una canción, JOKKI OS salta solo al reproductor.
+- **Pantalla superior**: con algo cargado es del reproductor, en cualquier app (el vídeo de YouTube tiene que verse siempre). Muestra el vídeo y una barra con el gato bailando al pulso, el título, el tiempo y YT/SP.
+- **Contenedor persistente del iframe** (`PlayerHost.tsx`): mover un iframe en el DOM lo recarga y corta la música, así que los iframes viven **siempre en el mismo contenedor fijo** y solo cambia su posición:
+  - `screen3d` (escritorio, consola abierta): `PlayerAnchor` proyecta cada frame las 4 esquinas del hueco del vídeo y calcula un `matrix3d` (homografía, `homography.ts`) que pega el iframe en perspectiva sobre la pantalla 3D.
+  - `slot` (celular, consola abierta): se coloca sobre el hueco de la pantalla superior de la capa 2D.
+  - `mini` (escritorio, consola cerrada, YouTube): mini reproductor de 240×200 abajo a la derecha, con "AHORA SUENA · título" y botón ABRIR.
+  - `bar` (consola cerrada, Spotify): barra compacta de 80 px de alto. En celular ocupa casi todo el ancho.
+  - `hidden`: sin reproducción. En celular, al cerrar la consola con YouTube sonando, **se pausa** (decisión acordada).
+- **"Ahora suena" en la habitación**: etiqueta flotante sobre la consola cerrada con título y ecualizador. Al hacer clic, la consola se abre directamente en el reproductor, saltándose el aviso.
+- **Pulsos por BPM** (`src/player/beat.ts`): interfaz `BeatSource` con dos implementaciones.
+  - `ClockBeatSource` (la activa): fase = posición interpolada × BPM / 60, sincronizada con el tiempo que reporta YouTube o Spotify.
+  - `AnalyserBeatSource`: lista para MP3 propios (Web Audio `AnalyserNode`, detección de golpes en graves). Se activa con `setBeatSource(...)`.
+  - **BPM 0 (PENDIENTE)**: pulso suave genérico a 80 BPM con intensidad 0.35.
+  - Lo usan ya: el brillo de los letreros de neón (alternos en intensidad), la tira LED y su luz, el visualizador y el gato de la barra superior. La cabeza del gato mascota llega con el gato (fase 6). El CSS recibe el pulso en la variable `--beat`, sin re-renderizar React.
+- **Pruebas sin IDs reales**: en `npm run dev`, con **`?demo`** en la URL, las canciones 1 y 2 usan el vídeo de ejemplo de la documentación de YouTube y un episodio de ejemplo de la de Spotify (`src/player/demo.ts`). Ese código no entra en el build de producción (comprobado).
+- **Aviso sobre el tamaño de YouTube**: el iframe mide 320×210 px CSS (por encima del mínimo de 200×200), pero en la vista 3D de escritorio, al verse en perspectiva, ocupa en pantalla unos 220×125 px. En celular (343×225) y en el mini reproductor (240×200) se cumple de sobra. **Conviene que alguien revise las políticas vigentes de la YouTube API** para la vista 3D. Si hace falta, se puede acercar la cámara mientras suena un vídeo.
+- **Pendiente para la fase 8**: el mini reproductor y la barra ocupan la esquina inferior derecha, donde irán los botones de silencio y opciones (§10). Se recolocarán al hacerlos.

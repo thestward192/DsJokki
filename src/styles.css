@@ -262,3 +262,154 @@ canvas {
   bottom: 0;
   background: var(--tokyo-blue);
 }
+
+/* ── Contenedor persistente del reproductor (fase 5) ── */
+.player-host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+.player-host__box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  background: #000;
+}
+.player-host__frame,
+.player-host__frame > div,
+.player-host__frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.player-host__frame[hidden] {
+  display: none;
+}
+
+/* Oculto: el iframe sigue vivo pero fuera de la vista (solo sin reproducción) */
+.player-host.is-hidden .player-host__box {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-10px, -10px);
+}
+
+/* Flotante: mini reproductor (YouTube) o barra (Spotify) con la consola cerrada */
+.player-host.is-floating {
+  left: auto;
+  top: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  pointer-events: auto;
+  background: var(--night-deep);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 3px var(--night-deep), 4px 4px 0 3px var(--orange);
+}
+.player-host.is-floating .player-host__box {
+  position: relative;
+  transform: none;
+}
+.player-host.is-mini .player-host__box {
+  width: 240px;
+  height: 200px; /* mínimo 200×200 de YouTube */
+}
+.player-host.is-bar .player-host__box {
+  width: min(360px, calc(100vw - 38px));
+  height: 80px; /* altura compacta del embed de Spotify */
+}
+.player-host__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font: 12px/1.2 'DotGothic16', monospace;
+  color: var(--white);
+  max-width: min(360px, calc(100vw - 38px));
+}
+.player-host.is-mini .player-host__head {
+  max-width: 240px;
+}
+.player-host__label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-host__open {
+  flex: none;
+  font: inherit;
+  color: var(--white);
+  background: var(--orange);
+  border: 2px solid var(--white);
+  padding: 4px 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+/* Ecualizador animado */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.eq i {
+  width: 3px;
+  height: 3px;
+  background: var(--orange);
+}
+.eq.is-on i {
+  animation: eq 0.8s steps(4) infinite;
+}
+.eq.is-on i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq.is-on i:nth-child(3) {
+  animation-delay: -0.55s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq.is-on i {
+    animation: none;
+    height: 8px;
+  }
+}
+
+/* Etiqueta "Ahora suena" flotando sobre la consola cerrada */
+.now-playing-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 6px 10px;
+  font: 12px/1.2 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.88);
+  border: 2px solid var(--white);
+  box-shadow: 3px 3px 0 var(--orange);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.now-playing-tag:hover,
+.now-playing-tag:focus-visible {
+  background: var(--orange);
+  outline: none;
+}
+.now-playing-tag__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

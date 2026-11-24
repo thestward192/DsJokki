@@ -1,4 +1,7 @@
+import { useRef } from 'react'
 import { copy } from '../../data/copy'
+import { useBeatCss } from '../../player/beat'
+import { formatTime, usePlayerStore } from '../../store/usePlayerStore'
 import { products, socials } from '../../data/links'
 import { album, isAvailable, songs } from '../../data/songs'
 import { useOsStore } from '../../store/useOsStore'
@@ -17,9 +20,28 @@ export function TopScreen() {
   const index = useOsStore((s) => s.index)
   const platform = useSettingsStore((s) => s.platform)
   const consoleColor = useSettingsStore((s) => s.consoleColor)
+  const current = usePlayerStore((s) => s.current)
+  const status = usePlayerStore((s) => s.status)
+  const position = usePlayerStore((s) => s.position)
+  const duration = usePlayerStore((s) => s.duration)
+  const playingPlatform = usePlayerStore((s) => s.platform)
+  const barRef = useRef<HTMLElement>(null)
+  useBeatCss(barRef)
+
+  // Con algo cargado, la pantalla superior es del reproductor (§6.3): el vídeo
+  // tiene que quedar visible sin taparlo. El iframe real vive en PlayerHost y
+  // se coloca encima de este hueco.
+  const playerActive = current !== null && status !== 'idle'
 
   let content
-  switch (view) {
+  switch (playerActive ? 'player' : view) {
+    case 'player':
+      content = (
+        <div className="os-video-slot" data-player-slot>
+          <span className="os-dim">{status === 'error' ? copy.player.error : copy.player.loading}</span>
+        </div>
+      )
+      break
     case 'lista': {
       const song = songs[index]
       const yt = isAvailable(song.youtubeId)
@@ -120,10 +142,23 @@ export function TopScreen() {
     <ScreenFrame label="Pantalla superior">
       <div className="os-top">
         {content}
-        <footer className="os-top-bar">
-          <span className="os-top-bar__title">{album.title}</span>
-          <span className="os-top-bar__platform">{platform === 'youtube' ? copy.common.youtube : copy.common.spotify}</span>
-        </footer>
+        {playerActive && current !== null ? (
+          <footer className="os-top-bar" ref={barRef}>
+            <span className={`os-cat${status === 'playing' ? ' is-dancing' : ''}`} aria-hidden="true">
+              <PixelIcon name="gato" size={16} />
+            </span>
+            <span className="os-top-bar__title">{songs[current].title}</span>
+            <span className="os-top-bar__time">
+              {formatTime(position)} / {formatTime(duration)}
+            </span>
+            <span className="os-top-bar__platform">{playingPlatform === 'spotify' ? 'SP' : 'YT'}</span>
+          </footer>
+        ) : (
+          <footer className="os-top-bar">
+            <span className="os-top-bar__title">{album.title}</span>
+            <span className="os-top-bar__platform">{platform === 'youtube' ? copy.common.youtube : copy.common.spotify}</span>
+          </footer>
+        )}
       </div>
     </ScreenFrame>
   )

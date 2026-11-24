@@ -14,6 +14,7 @@ import { DPad, FaceButtons, SmallButtons } from './ConsoleButtons'
 import { BOTTOM_SCREEN_Z, POCKET } from './dims'
 import { Screen } from './Screen'
 import { ScreenHtml } from './ScreenHtml'
+import { PlayerAnchor } from '../player/PlayerAnchor'
 import { BottomScreen } from '../ui/os/BottomScreen'
 import { TopScreen } from '../ui/os/TopScreen'
 import { makeBrushedTexture, makeGrilleTexture, makeLabelTexture, makeLidDecalTexture, type ScreenFrame } from './textures'
@@ -185,6 +186,7 @@ export function PocketConsole() {
           {/* rotation-x π: mira hacia -y y el "arriba" de la imagen queda hacia las orejas */}
           <group position={[0, GAP - 0.0002, 0]} rotation-x={Math.PI}>
             <Screen which="top" frame={frame} />
+            <PlayerAnchor />
             {showHtml && (
               <ScreenHtml>
                 <TopScreen />

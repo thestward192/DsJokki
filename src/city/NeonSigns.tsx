@@ -1,4 +1,6 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { sampleBeat } from '../player/beat'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { JP_FONT, makeCanvasTexture } from '../scene/canvasTexture'
@@ -62,16 +64,27 @@ function makeSignTexture(s: Sign) {
   })
 }
 
-function NeonSign({ sign }: { sign: Sign }) {
+const BASE = 1.8
+
+function NeonSign({ sign, index }: { sign: Sign; index: number }) {
   const texture = useMemo(() => makeSignTexture(sign), [sign])
   useEffect(() => () => texture.dispose(), [texture])
   const aspect = texture.image.width / texture.image.height
-  const color = useMemo(() => new THREE.Color(1, 1, 1).multiplyScalar(1.8), [])
+  const material = useRef<THREE.MeshBasicMaterial>(null)
+
+  // Pulso al ritmo (§8.4): letreros alternos reaccionan a golpes pares/impares
+  useFrame(() => {
+    const m = material.current
+    if (!m) return
+    const b = sampleBeat()
+    const boost = b.energy * b.pulse * (index % 2 ? 0.9 : 0.6)
+    m.color.setScalar(BASE + boost)
+  })
 
   return (
     <mesh position={sign.position}>
       <planeGeometry args={[sign.height * aspect, sign.height]} />
-      <meshBasicMaterial map={texture} color={color} transparent depthWrite={false} toneMapped={false} fog={false} />
+      <meshBasicMaterial ref={material} map={texture} color={[BASE, BASE, BASE]} transparent depthWrite={false} toneMapped={false} fog={false} />
     </mesh>
   )
 }
@@ -79,8 +92,8 @@ function NeonSign({ sign }: { sign: Sign }) {
 export function NeonSigns() {
   return (
     <group>
-      {SIGNS.map((s) => (
-        <NeonSign key={s.text} sign={s} />
+      {SIGNS.map((s, i) => (
+        <NeonSign key={s.text} sign={s} index={i} />
       ))}
     </group>
   )

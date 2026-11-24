@@ -547,3 +547,104 @@
   color: var(--os-accent);
   flex: none;
 }
+
+/* ───────────── Reproductor (fase 5) ───────────── */
+.os-video-slot {
+  flex: none !important;
+  height: 210px;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.os-top-bar__time {
+  flex: none;
+  color: var(--os-dim);
+}
+.os-cat {
+  flex: none;
+  display: inline-flex;
+}
+/* El gato baila con el pulso (--beat lo escribe useBeatCss) */
+.os-cat.is-dancing {
+  transform: translateY(calc(var(--beat, 0) * -3px)) rotate(calc(var(--beat, 0) * 12deg));
+}
+.os--still .os-cat.is-dancing {
+  transform: none;
+}
+
+.os-player {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.os-player__box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--os-box);
+  border: 2px solid var(--os-border);
+  box-shadow:
+    inset 0 0 0 2px var(--os-box),
+    inset 0 0 0 3px var(--os-border);
+  min-height: 0;
+}
+.os-player__title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-player__status {
+  font-size: calc(var(--os-fs) * 0.75);
+  min-height: 1.1em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.os-viz {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+.os-viz span {
+  flex: 1;
+  background: var(--os-dim);
+  height: 2px;
+}
+.os-viz.is-on span {
+  height: calc(3px + var(--beat, 0) * 15px * (0.4 + var(--i)));
+  background: var(--os-accent);
+}
+.os-progress {
+  height: 10px;
+  border: 2px solid var(--os-fg);
+  background: #000;
+  cursor: pointer;
+}
+.os-progress__fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--os-accent) 0 4px, #ff8a4c 4px 6px);
+}
+.os-player__time {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--os-fs) * 0.75);
+  color: var(--os-dim);
+}
+.os-player__controls {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.os-player__controls button {
+  min-width: 44px;
+  padding: 2px 8px !important;
+  border: 2px solid var(--os-fg) !important;
+  text-align: center !important;
+}
+.os-player__controls .is-main {
+  background: var(--os-accent) !important;
+}

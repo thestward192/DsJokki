@@ -5,6 +5,7 @@ import { NightBackground } from './NightBackground'
 import { ScreenFrame } from './ScreenFrame'
 import { AppView } from './views/AppViews'
 import { HomeView } from './views/HomeView'
+import { PlayerView } from './views/PlayerView'
 
 /** Pantalla inferior: JOKKI OS (DESIGN §6.4 y §6.6). */
 export function BottomScreen() {
@@ -26,6 +27,8 @@ export function BottomScreen() {
           </button>
         ) : view === 'home' ? (
           <HomeView />
+        ) : view === 'player' ? (
+          <PlayerView />
         ) : (
           <AppView view={view} />
         )}

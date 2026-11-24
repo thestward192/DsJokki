@@ -6,6 +6,7 @@ import { isAvailable, songAvailableOn, songs, type Platform } from '../data/song
 import { openExternal, products, SHOP_URL, socials } from '../data/links'
 import { useAppStore, type Quality } from './useAppStore'
 import { useConsoleStore } from './useConsoleStore'
+import { usePlayerStore } from './usePlayerStore'
 import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from './useSettingsStore'
 
 // ─────────────────────────── Modelo ───────────────────────────
@@ -13,7 +14,7 @@ import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from './useSettin
 /** Orden de la cuadrícula 3×3 de JOKKI OS (DESIGN §6.4). */
 export const HOME_APPS = ['disco', 'lista', 'diario', 'tienda', 'jokki', 'ajustes', 'secreto', 'fotos', 'redes'] as const
 export type AppId = (typeof HOME_APPS)[number]
-export type View = 'warning' | 'home' | AppId
+export type View = 'warning' | 'home' | 'player' | AppId
 
 /** Diálogo estilo RPG. `choices` lo convierte en pregunta (◀ ▶ + A). */
 export interface Dialog {
@@ -52,6 +53,10 @@ interface OsState {
   dialogDone: () => void
   /** Al encender la consola */
   boot: () => void
+  /** Ir directamente al reproductor (desde "Ahora suena") */
+  openPlayer: () => void
+  /** Al encender, ir al reproductor en vez de al inicio */
+  bootToPlayer: boolean
 }
 
 // ─────────────────────────── Ayudas ───────────────────────────
@@ -141,14 +146,24 @@ export const useOsStore = create<OsState>((set, get) => {
     if (!d.action || d.choice === undefined) return closeDialog()
     const platform: Platform = d.choice === 0 ? 'youtube' : 'spotify'
     useSettingsStore.getState().set('platform', platform)
-    // La reproducción real llega en la fase 5. Con los IDs PENDIENTE: "Próximamente".
+    const player = usePlayerStore.getState()
+    const other: Platform = platform === 'youtube' ? 'spotify' : 'youtube'
+    let ok: boolean
+    let otherHasIt: boolean
     if (d.action.type === 'play-song') {
       const song = songs[d.action.song]
-      const ok = songAvailableOn(song, platform)
-      openDialog(info(ok ? copy.lista.playing(song.title) : copy.common.soonLong))
+      ok = player.playSong(d.action.song, platform)
+      otherHasIt = songAvailableOn(song, other)
     } else {
-      openDialog(info(copy.common.soonLong))
+      ok = player.playAlbum(platform)
+      otherHasIt = songs.some((s) => songAvailableOn(s, other))
     }
+    if (ok) {
+      go('player')
+      return
+    }
+    // Sin ID en esa plataforma: "Próximamente" (o sugerir la otra si allí sí está)
+    openDialog(info(otherHasIt ? copy.player.tryOther(platformLabel(platform), platformLabel(other)) : copy.common.soonLong))
   }
 
   const openApp = (app: AppId) => {
@@ -219,7 +234,22 @@ export const useOsStore = create<OsState>((set, get) => {
     transition: 0,
     secretUnlocked: false,
 
+    bootToPlayer: false,
+
+    openPlayer: () => {
+      if (useConsoleStore.getState().state === 'on') go('player')
+      else {
+        set({ bootToPlayer: true })
+        useConsoleStore.getState().open()
+      }
+    },
+
     boot: () => {
+      if (get().bootToPlayer) {
+        set({ bootToPlayer: false, seenWarning: true })
+        go('player')
+        return
+      }
       // El aviso con humor solo la primera vez de cada visita
       if (get().seenWarning) go('home')
       else set((s) => ({ view: 'warning', dialog: null, transition: s.transition + 1 }))
@@ -251,6 +281,14 @@ export const useOsStore = create<OsState>((set, get) => {
           sfx.cursor()
           set({ homeIndex: i })
         }
+        return
+      }
+      if (view === 'player') {
+        const p = usePlayerStore.getState()
+        sfx.confirm()
+        if (i === 0) p.prev()
+        else if (i === 1) p.toggle()
+        else p.next()
         return
       }
       if (i === index) confirmInApp(view, i)
@@ -327,6 +365,28 @@ export const useOsStore = create<OsState>((set, get) => {
           // B en el menú principal cierra la consola (§6.2)
           sfx.button()
           useConsoleStore.getState().close()
+        }
+        return
+      }
+
+      // ── Reproductor (controles propios, DESIGN §6.6) ──
+      if (view === 'player') {
+        const p = usePlayerStore.getState()
+        if (b === 'B') {
+          sfx.button()
+          go('home')
+        } else if (b === 'A') {
+          sfx.confirm()
+          p.toggle()
+        } else if (b === 'left') {
+          sfx.cursor()
+          p.prev()
+        } else if (b === 'right') {
+          sfx.cursor()
+          p.next()
+        } else if (b === 'up' || b === 'down') {
+          sfx.cursor()
+          p.seekBy(b === 'up' ? 10 : -10)
         }
         return
       }

@@ -3,6 +3,10 @@ import { Experience } from './scene/Experience'
 import { DebugPanel } from './ui/DebugPanel'
 import { ConsoleCloseButton } from './ui/ConsoleCloseButton'
 import { MobileConsole } from './ui/MobileConsole'
+import { PlayerHost } from './player/PlayerHost'
+import { applyDemoIds } from './player/demo'
+
+applyDemoIds()
 import { useConsoleControls } from './console/useConsoleControls'
 
 export default function App() {
@@ -12,6 +16,7 @@ export default function App() {
     <>
       <Experience />
       <MobileConsole />
+      <PlayerHost />
       <ConsoleCloseButton />
       <DebugPanel />
     </>

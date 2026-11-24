@@ -9,6 +9,7 @@ import { Lights } from './Lights'
 import { City } from '../city/City'
 import { Room } from '../room/Room'
 import { PocketConsole } from '../console/PocketConsole'
+import { NowPlayingTag } from '../console/NowPlayingTag'
 import { SceneEnvironment } from './SceneEnvironment'
 
 const LOWER: Record<Quality, Quality> = { alta: 'media', media: 'baja', baja: 'baja' }
@@ -60,6 +61,7 @@ export function Experience() {
       <SceneEnvironment />
       <Room />
       <PocketConsole />
+      <NowPlayingTag />
       <City />
       <Effects />
     </Canvas>
