@@ -4,6 +4,7 @@ import { DebugPanel } from './ui/DebugPanel'
 import { ConsoleCloseButton } from './ui/ConsoleCloseButton'
 import { MobileConsole } from './ui/MobileConsole'
 import { PlayerHost } from './player/PlayerHost'
+import { RoomDialog } from './ui/RoomDialog'
 import { applyDemoIds } from './player/demo'
 
 applyDemoIds()
@@ -18,6 +19,7 @@ export default function App() {
       <MobileConsole />
       <PlayerHost />
       <ConsoleCloseButton />
+      <RoomDialog />
       <DebugPanel />
     </>
   )

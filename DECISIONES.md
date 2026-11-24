@@ -213,3 +213,34 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Vapor** (`scene/Steam.tsx`): componente reutilizable (sprites que suben y se desvanecen, con `boost` para agitarlo). **Se monta en la fase 7 junto al ramen**: el vapor sale del ramen y el ramen es un objeto de la mesa, así que no se adelanta.
 - **Sonido ambiente** (lluvia, ciudad, tren): **se deja para la fase 8**, junto al botón fijo de silencio de la §10, que es quien lo controla.
 - El `BeatFrame` ahora incluye el número de pulso (`beat`), para movimientos alternos.
+
+---
+
+## Fase 7 — Objetos de la mesa
+
+- **Componente `Interactive`** (`src/room/desk/Interactive.tsx`): envuelve cualquier objeto con interacción.
+  - Al pasar el ratón: sube 1 cm, aparece un contorno celeste (`<HoverOutline>` dentro de cada malla), una etiqueta pixel y el cursor de mano.
+  - **Táctil**: el primer toque solo selecciona (etiqueta y contorno) y el segundo activa, para no abrir la tienda por un roce.
+  - Solo responde con la consola cerrada. Con "reducir movimiento", no sube.
+- **Distribución de la mesa**: ajustada respecto al diagrama de la §4 para no tapar la consola ni al gato del alféizar.
+  - Izquierda: taza, ramen, lata, billete y stickers.
+  - Centro-fondo: post-its y cargador.
+  - Derecha: auriculares (con cable a la consola), peluche, gashapon y el vinilo de pie.
+  - El vinilo se movió a la esquina derecha porque en el centro tapaba al gato.
+- **Objetos con enlace a la tienda** (URLs en `links.ts`; las de producto concreto siguen PENDIENTE y por ahora llevan a jokkishop.com):
+  - Vinilo (de pie, con el disco asomando).
+  - Stickers pegados (gato, estrella, sol con 日本).
+  - Peluche-llavero del gato.
+  - **Perchero** de la habitación (sudadera y camiseta), como pedía la §5.2.
+- **Objetos con reacción**:
+  - **Lata "JOKKI SODA"** (marca inventada) con gotas de condensación: se tambalea y suena "pssst" (ruido filtrado con Web Audio).
+  - **Ramen** con tapa "JOKKI" medio levantada y el **vapor de la fase 6**: al hacer clic, el vapor se agita 2 s.
+  - **Gashapon** abierto (media cápsula rosa al lado) con la figurita del gato: da un saltito con giro y suena "boing".
+  - **Billete de avión** (aerolínea inventada "JOKKI AIR", vuelo JK 333, TOKIO (NRT), asiento 07A): abre un diálogo RPG con un mensaje del disco. Ese mensaje es de relleno y está marcado PENDIENTE. En la fase 10 llevará la pista del secreto.
+- **Diálogo de la habitación** (`ui/RoomDialog.tsx`): misma caja RPG que JOKKI OS, abajo al centro, con máquina de escribir. Se cierra con clic, Enter, Espacio o Esc.
+- **Setup de streamer**: al pasar el ratón por el monitor aparece "Ver en Twitch". Como el enlace sigue PENDIENTE, el clic muestra "¡Próximamente!". Cuando haya URL, la abrirá.
+- **Decoración sin interacción**: auriculares con cable hasta la consola, taza con lápices, cuatro post-its con frases (de relleno PENDIENTE hasta tener las letras) y cargador con cable que se pierde por detrás.
+- **Rendimiento**: contornos solo en hover, no permanentes. Sombras falsas (`BlobShadow`) bajo los objetos con volumen. Las texturas se dibujan una vez en canvas.
+- **Accesibilidad**: los objetos 3D no se pueden usar con teclado. Todo lo que enlazan (tienda, redes) también está en JOKKI OS, y estará en los enlaces fijos de la fase 8, que sí se usan con teclado.
+- **Pendiente para la fase 8/9**: carga diferida de los objetos no esenciales de la mesa (§9.4).
+- **Nota de pruebas**: en una ocasión un clic en el centro de la consola no la abrió tras pasar el ratón por el vinilo. No se pudo reproducir, y en el navegador de pruebas (oculto, a ~1 FPS) la cámara aún se movía por el parallax. A vigilar en un equipo real.

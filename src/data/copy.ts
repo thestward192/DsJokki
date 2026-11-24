@@ -106,6 +106,25 @@ export const copy = {
     error: 'No se pudo reproducir',
   },
 
+  // Objetos de la habitación (DESIGN §5.1 y §5.2)
+  desk: {
+    vinyl: 'Vinilo · Ver en la tienda',
+    can: 'Jokki Soda',
+    ramen: 'Ramen instantáneo',
+    gashapon: 'Gashapon',
+    ticket: 'Billete de avión',
+    stickers: 'Stickers · Ver en la tienda',
+    plush: 'Peluche · Ver en la tienda',
+    clothes: 'Merch · Ver en la tienda',
+    twitch: 'Ver en Twitch',
+    twitchSoon: 'El canal de Twitch llega pronto. ¡Próximamente!',
+    // PENDIENTE: mensaje del disco definido por el cliente
+    ticketMessage:
+      'Destino: TOKIO. Pasajero: JOKKI. Solo necesitaba ir a Japón… y aquí sigo, en mi cuarto, con la maleta a medio hacer.',
+    // PENDIENTE: frases reales de las letras
+    postIts: ['¿Y si no voy?', 'Tu prioridad', 'Sigo de bajón :(', 'Comprar ramen'],
+  },
+
   ajustes: {
     title: 'AJUSTES',
     color: 'Color consola',

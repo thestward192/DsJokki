@@ -1,5 +1,10 @@
 import { useMemo } from 'react'
+import { copy } from '../data/copy'
+import { openExternal, socials } from '../data/links'
 import { palette } from '../data/palette'
+import { isAvailable } from '../data/songs'
+import { useRoomStore } from '../store/useRoomStore'
+import { HoverOutline, Interactive } from './desk/Interactive'
 import { makeCanvasTexture } from '../scene/canvasTexture'
 import { Outlined } from '../scene/Outlined'
 import { ToonMaterial } from '../scene/ToonMaterial'
@@ -7,8 +12,8 @@ import { ToonMaterial } from '../scene/ToonMaterial'
 /**
  * Setup de streamer en una mesita bajo el estante (rincón izquierdo): monitor apagado (con un
  * reflejo falso de la ciudad dibujado en canvas) y micrófono con brazo.
- * En la fase 7 el hover mostrará "Ver en Twitch"; en la fase 5 el monitor
- * puede mostrar el "Ahora suena".
+ * Al pasar el ratón: "Ver en Twitch" (DESIGN §5.2). Si el enlace aún es
+ * PENDIENTE, el clic muestra un aviso de "Próximamente".
  */
 export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, number] }) {
   const reflection = useMemo(
@@ -36,6 +41,10 @@ export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, 
     [],
   )
 
+  const twitch = socials.find((s) => s.id === 'twitch')!
+  const say = useRoomStore((s) => s.say)
+  const openTwitch = () => (isAvailable(twitch.url) ? openExternal(twitch.url) : say(copy.desk.twitchSoon))
+
   return (
     <group position={position} rotation-y={0.12}>
       {/* Mesita */}
@@ -51,6 +60,7 @@ export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, 
         </mesh>
       ))}
 
+      <Interactive label={copy.desk.twitch} onActivate={openTwitch} tooltipY={1.35} lift={0.01}>
       {/* Monitor */}
       <group position={[0, 0.72, -0.12]}>
         <mesh position={[0, 0.01, 0]}>
@@ -65,6 +75,7 @@ export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, 
           <boxGeometry args={[0.7, 0.42, 0.03]} />
           <ToonMaterial color="#1a1f3d" />
           <Outlined thickness={0.008} />
+          <HoverOutline thickness={0.012} />
         </mesh>
         <mesh position={[0, 0.36, 0.036]}>
           <planeGeometry args={[0.66, 0.38]} />
@@ -88,6 +99,7 @@ export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, 
           <Outlined thickness={0.006} />
         </mesh>
       </group>
+      </Interactive>
     </group>
   )
 }

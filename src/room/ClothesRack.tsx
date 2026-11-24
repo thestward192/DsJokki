@@ -1,13 +1,17 @@
+import { copy } from '../data/copy'
+import { openExternal, products } from '../data/links'
 import { palette } from '../data/palette'
+import { HoverOutline, Interactive } from './desk/Interactive'
 import { Outlined } from '../scene/Outlined'
 import { ToonMaterial } from '../scene/ToonMaterial'
 
 /**
- * Perchero con merch (sudadera y camiseta). En la fase 7 será enlace a la tienda.
+ * Perchero con merch (sudadera y camiseta). Clic → tienda (DESIGN §5.2).
  */
 export function ClothesRack({ position = [2.6, 0, -0.75] as [number, number, number] }) {
   return (
     <group position={position} rotation-y={-1.2}>
+      <Interactive label={copy.desk.clothes} onActivate={() => openExternal(products.find((p) => p.id === 'camiseta')!.url)} tooltipY={1.75} lift={0.02}>
       {/* Estructura */}
       {[-0.4, 0.4].map((x) => (
         <mesh key={x} position={[x, 0.75, 0]}>
@@ -24,6 +28,7 @@ export function ClothesRack({ position = [2.6, 0, -0.75] as [number, number, num
       <Garment x={-0.15} color={palette.orange} long />
       {/* Camiseta */}
       <Garment x={0.17} color={palette.white} />
+      </Interactive>
     </group>
   )
 }
@@ -42,6 +47,7 @@ function Garment({ x, color, long = false }: { x: number; color: string; long?: 
         <boxGeometry args={[0.3, h, 0.06]} />
         <ToonMaterial color={color} />
         <Outlined thickness={0.008} />
+        <HoverOutline thickness={0.012} />
       </mesh>
       {/* Mangas */}
       {[-1, 1].map((s) => (

@@ -34,7 +34,50 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   osc.stop(t + dur + 0.02)
 }
 
+/** Ruido blanco filtrado (lata abriéndose) */
+function noise(start: number, dur: number, freq: number, gain = 0.08) {
+  const a = audio()
+  if (!a) return
+  const t = a.currentTime + start
+  const buffer = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  const src = a.createBufferSource()
+  src.buffer = buffer
+  const filter = a.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = freq
+  filter.Q.value = 0.8
+  const g = a.createGain()
+  g.gain.setValueAtTime(gain, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  src.connect(filter).connect(g).connect(a.destination)
+  src.start(t)
+}
+
 export const sfx = {
+  /** Lata: clic de la anilla + "pssst" */
+  can() {
+    tone(2200, 0, 0.02, 'square', 0.04)
+    noise(0.02, 0.45, 3500, 0.12)
+  },
+  /** Saltito (gashapon) */
+  boing() {
+    const a = audio()
+    if (!a) return
+    const t = a.currentTime
+    const o = a.createOscillator()
+    const g = a.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(300, t)
+    o.frequency.exponentialRampToValueAtTime(900, t + 0.12)
+    o.frequency.exponentialRampToValueAtTime(400, t + 0.25)
+    g.gain.setValueAtTime(0.07, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
+    o.connect(g).connect(a.destination)
+    o.start(t)
+    o.stop(t + 0.32)
+  },
   /** Clic mecánico de botón */
   button() {
     tone(1400, 0, 0.035, 'square', 0.035)

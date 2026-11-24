@@ -413,3 +413,61 @@ canvas {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── Fase 7: etiquetas de objetos y diálogo de la habitación ── */
+.desk-tip {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font: 12px/1.2 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.9);
+  border: 2px solid var(--sky-light);
+  box-shadow: 2px 2px 0 var(--orange);
+  pointer-events: none;
+}
+
+.room-dialog {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  z-index: 55;
+}
+.room-dialog__box {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 16px/1.4 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.94);
+  border: 3px solid var(--white);
+  box-shadow:
+    inset 0 0 0 3px var(--night-deep),
+    inset 0 0 0 5px var(--white),
+    4px 4px 0 3px var(--orange);
+  padding: 16px 18px;
+  min-height: 88px;
+  cursor: pointer;
+}
+.room-dialog__next {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  color: var(--orange);
+  animation: os-blink 0.9s steps(1) infinite;
+}
+.room-dialog .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+@keyframes os-blink {
+  50% {
+    opacity: 0;
+  }
+}

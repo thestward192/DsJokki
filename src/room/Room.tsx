@@ -14,11 +14,12 @@ import { Window } from './Window'
 import { RainGlass } from './RainGlass'
 import { Cat } from './Cat'
 import { DustMotes } from './DustMotes'
+import { DeskItems } from './desk/DeskItems'
 
 /**
  * La habitación de Jokki (DESIGN §4 y §5.2). Un componente por objeto:
  * para pasar a .glb, se reemplaza el componente concreto y nada más.
- * Los objetos de la mesa llegan en la fase 7 y la consola en la fase 3.
+ * La consola vive en /console y los objetos de la mesa en ./desk.
  */
 export function Room() {
   return (
@@ -32,6 +33,7 @@ export function Room() {
       <Desk />
       <DeskLamp />
       <LedStrip />
+      <DeskItems />
       <Shelf />
       <WallDecor />
       <Garland />
