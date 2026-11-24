@@ -53,6 +53,15 @@ export function Hud({ onSimple }: { onSimple: () => void }) {
         )}
       </nav>
 
+      {!consoleOn && (
+        <div className="hud hud--bottom-left">
+          {/* §9.5: botón visible de "Ver versión simple" */}
+          <button className="hud-link" onClick={onSimple}>
+            Versión simple
+          </button>
+        </div>
+      )}
+
       {!hideBottom && (
         <div className="hud hud--bottom-right">
           <button

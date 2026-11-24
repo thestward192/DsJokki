@@ -4,14 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0B1026" />
+    <title>Solo necesitaba ir a Japón — Jokki</title>
+    <meta name="description" content="Entra a la habitación de Jokki en Tokio, enciende su consola y escucha el disco «Solo necesitaba ir a Japón»." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Compartir en redes (Open Graph / X). PENDIENTE: poner la URL final del sitio en og:url y en las imágenes absolutas -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jokki" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Solo necesitaba ir a Japón — Jokki" />
+    <meta property="og:description" content="Entra a la habitación de Jokki en Tokio, enciende su consola y escucha el disco." />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tokio de noche con un sol naranja y una caja de diálogo: Solo necesitaba ir a Japón, de Jokki" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Solo necesitaba ir a Japón — Jokki" />
+    <meta name="twitter:description" content="Entra a la habitación de Jokki en Tokio, enciende su consola y escucha el disco." />
+    <meta name="twitter:image" content="/og.jpg" />
+
     <!-- Fuente pixel DotGothic16 (SIL OFL). Ver DECISIONES.md -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
-    <title>Solo necesitaba ir a Japón — Jokki</title>
-    <meta name="description" content="Entra a la habitación de Jokki en Tokio y escucha el disco «Solo necesitaba ir a Japón»." />
+    <style>
+      /* Fondo inmediato mientras carga el JS (evita el destello blanco) */
+      html, body { background: #0b1026; }
+    </style>
   </head>
   <body>
+    <noscript>
+      <p style="color:#f4f7ff;font-family:monospace;padding:24px">
+        Este sitio necesita JavaScript. Escucha el disco en
+        <a style="color:#9cc9ff" href="https://www.youtube.com/playlist?list=OLAK5uy_mSWOj8uWaXohLXMgqOvfdlc33MLTaj9OE">YouTube</a>
+        o visita la tienda en <a style="color:#9cc9ff" href="https://www.jokkishop.com">jokkishop.com</a>.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

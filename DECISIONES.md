@@ -285,3 +285,23 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
   - El sonido ambiente se carga con la escena.
   - Mientras carga se ve "Viajando a Tokio…"; la pantalla de carga completa es de la fase 9.
 - **Peso**: entrada ~110 KB gzip; escena 3D ~340 KB gzip en total. Muy por debajo de los 8 MB.
+
+---
+
+## Fase 9 — Pulido
+
+- **Pantalla de carga** (`ui/LoadingScreen.tsx`), estilo RPG (§9.4): caja de diálogo "Viajando a Tokio…", barra pixelada de 16 segmentos y un **gato corriendo** (2 fotogramas de pixel art original) que avanza con la barra.
+  - **El progreso es real**, no simulado: código 3D ejecutado (45 %), fuente pixel lista (20 %; si tarda más de 2 s se sigue con la de reserva) y primer frame pintado (35 %) (`store/useBootStore.ts`).
+  - Se muestra al menos 0.7 s para que no sea un parpadeo y se va con un fundido en pasos. Con "reducir movimiento", sin animaciones.
+  - Sustituye al texto provisional de la fase 8. El `<html>` tiene fondo azul noche desde el primer byte (sin destello blanco).
+- **Encender la consola con teclado** (`ui/ConsoleOpener.tsx`, §9.5):
+  - Botón "▶ Toca la consola para encenderla" abajo al centro: es el **primer elemento del orden de Tab** y además sirve de pista para quien entra por primera vez.
+  - Tras la primera apertura queda invisible y solo aparece al llegar con Tab. Al cerrar la consola, el foco vuelve a él.
+  - Probado: Tab → Enter (enciende) → Enter (salta el logo) → Esc → Esc (cierra) → el foco vuelve.
+- **"Versión simple" visible** abajo a la izquierda, como pide la §9.5. Antes solo estaba dentro de Opciones.
+- **Foco visible** (línea discontinua naranja) en todos los botones fijos.
+- **Metadatos** (`index.html`): descripción, Open Graph y tarjeta de X (`summary_large_image`), `theme-color` y aviso `<noscript>` con enlaces a la lista de YouTube y a la tienda.
+  - **PENDIENTE**: cuando haya dominio, poner `og:url` y la URL absoluta de `og.jpg`, porque algunas redes no aceptan rutas relativas.
+- **Imagen para compartir** `public/og.jpg` (1200×630, 69 KB): Tokio de noche con sol naranja, faroles y una caja RPG con "JOKKI · ジョツキ / Solo necesitaba ir a Japón". Generada con canvas a partir de la identidad del sitio (sin la portada real, que sigue PENDIENTE); se puede cambiar por una captura o arte oficial.
+- **Favicon** `public/favicon.svg`: el gato pixel sobre fondo naranja.
+- **Sonidos**: no hubo cambios. Los efectos (fases 3–7) y el ambiente (fase 8) ya cubren la §6.4.

@@ -8,6 +8,8 @@ import { DebugPanel } from './ui/DebugPanel'
 import { Hud } from './ui/Hud'
 import { MobileConsole } from './ui/MobileConsole'
 import { RoomDialog } from './ui/RoomDialog'
+import { LoadingScreen } from './ui/LoadingScreen'
+import { ConsoleOpener } from './ui/ConsoleOpener'
 import { hasWebGL, SimplePage } from './ui/SimplePage'
 
 applyDemoIds()
@@ -42,15 +44,17 @@ function Room3D() {
 
   return (
     <>
-      <Suspense fallback={<div className="boot-fallback">Viajando a Tokio…</div>}>
+      <Suspense fallback={null}>
         <Experience />
       </Suspense>
+      <ConsoleOpener />
       <Hud onSimple={() => goTo(true)} />
       <MobileConsole />
       <PlayerHost />
       <ConsoleCloseButton />
       <RoomDialog />
       <DebugPanel />
+      <LoadingScreen />
     </>
   )
 }

@@ -1,4 +1,6 @@
-import { Canvas } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { useBootStore } from '../store/useBootStore'
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei'
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import { palette } from '../data/palette'
@@ -35,7 +37,20 @@ function QualityMonitor() {
   )
 }
 
+/** Avisa a la pantalla de carga cuando se ha pintado el primer frame. */
+function FirstFrame() {
+  const done = useRef(false)
+  useFrame(() => {
+    if (done.current) return
+    done.current = true
+    // Un frame más tarde, ya pintado
+    requestAnimationFrame(() => useBootStore.getState().set({ firstFrame: true }))
+  })
+  return null
+}
+
 export function Experience() {
+  useEffect(() => useBootStore.getState().set({ sceneLoaded: true }), [])
   const preset = useQualityPreset()
   const isMobile = useAppStore((s) => s.isMobile)
   const pose = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
@@ -57,6 +72,7 @@ export function Experience() {
       <QualityMonitor />
       <AdaptiveDpr pixelated />
 
+      <FirstFrame />
       <AmbienceDriver />
       <CameraRig />
       <Lights />
