@@ -32,7 +32,7 @@ export function Effects() {
     passes.push(<ChromaticAberration key="ca" offset={aberrationOffset} radialModulation={false} modulationOffset={0} />)
   }
   if (preset.noise) {
-    passes.push(<Noise key="noise" premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />)
+    passes.push(<Noise key="noise" blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.12} />)
   }
   passes.push(<Vignette key="vignette" eskil={false} offset={0.25} darkness={0.75} />)
 

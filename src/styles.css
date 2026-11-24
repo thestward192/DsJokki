@@ -65,3 +65,44 @@ canvas {
   background: var(--orange);
   border-color: var(--orange);
 }
+
+/* ── Botón pixel genérico (se reutilizará en la interfaz fija, fase 4/8) ── */
+.pixel-button {
+  font: bold 14px/1 'Courier New', ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  background: var(--night-deep);
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 3px var(--night-deep), 4px 4px 0 3px var(--orange);
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.pixel-button:hover,
+.pixel-button:focus-visible {
+  background: var(--orange);
+  outline: none;
+}
+
+.pixel-button:active {
+  transform: translate(2px, 2px);
+}
+
+.console-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
+.console-close:active {
+  transform: translate(calc(-50% + 2px), 2px);
+}
+
+.console-close__hint {
+  opacity: 0.6;
+  font-weight: normal;
+}

@@ -79,3 +79,34 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Contornos**: componente `<Outlined>` que solo dibuja en alta y media. Se aplica a muebles grandes, no a piezas pequeñas, para no disparar los draw calls.
 - **Brillo sin luces extra**: neón, bombillas, guirnalda y faroles usan colores por encima de 1 con `toneMapped={false}`, así el bloom los hace brillar sin añadir luces reales. Las únicas luces nuevas son la de la lámpara y la de la tira LED.
 - **Pendiente para la fase 8**: menos capas de ciudad y texturas a menor resolución en calidad baja.
+
+---
+
+## Fase 3 — Consola
+
+- **Modelo procedural** en `src/console/` (`PocketConsole.tsx`, `ConsoleButtons.tsx`, `Screen.tsx`, `textures.ts`, `dims.ts`):
+  - Mitades con `RoundedBox`, bisagra, tapa que pivota en la bisagra y un hueco de 9 mm entre mitades para que los botones quepan con la tapa cerrada.
+  - Mide 34 × 24 cm por mitad: más grande que una consola real para que se lea bien desde la vista general (estilo de figura).
+  - Detalles propios (§6.1): orejas de gato en el borde superior de la tapa, botones A/Y naranja y B/X azules, logo "JOKKI POCKET" y sticker del gato en la cara exterior de la tapa, rayón de uso en la textura cepillada, LED verde en el canto frontal (visible cerrada) y rejillas de altavoz.
+  - Todas las medidas y las poses de cámara salen de `dims.ts`. Un `.glb` futuro solo tiene que respetar la tapa, las pantallas y los botones.
+- **Material** (§3.3): `MeshStandardMaterial` con `metalness 0.6` y `roughness 0.35`. Una única textura cepillada en grises claros (con el degradado plata) se multiplica por el color elegido, así un solo mapa sirve para los 5 colores.
+- **Color de carcasa** (§6.6): store `useSettingsStore` (Plata, Azul noche, Naranja, Rosa neón, Blanco), guardado en `localStorage` con try/catch. Cambia en tiempo real. Mientras no exista la app AJUSTES (fase 4), se elige desde el panel de depuración.
+- **Mapa de entorno** (`SceneEnvironment.tsx`): para que el metal tenga reflejos, se genera en la GPU con `Lightformer` de drei (sin descargar HDR): panel azul del ventanal, círculo cálido de la lámpara y tiras rosa y cian. Se renderiza una sola vez. Los materiales toon no lo usan.
+- **Ciclo de estados** (`useConsoleStore`): `closed → opening → booting → on → closing → closed`. Solo se acepta abrir desde `closed` y cerrar desde `booting` u `on`, así no se puede romper la animación con clics repetidos.
+- **Secuencia** (§6.2):
+  - La cámara se acerca con GSAP en 1.2 s (`power3.inOut`).
+  - Al 70 % del recorrido la tapa gira hasta 110° en 0.8 s con `back.out` (pequeño rebote).
+  - Destello blanco de 0.18 s → logo JOKKI con melodía 8-bit original → estado `on` a los 1.5 s.
+  - Al cerrar: pantallas apagadas, tapa en 0.5 s y la cámara vuelve en 1.0 s.
+- **Cámara**: GSAP anima una pose base y el parallax se suma encima ya suavizado, así no se pelean. El parallax se apaga con la consola abierta.
+  - Celular: encuadre más cenital, con las pantallas una sobre otra y la consola ocupando casi todo el ancho.
+  - Con "reducir movimiento": la cámara salta sin animación, la tapa se abre en 0.2 s sin rebote, no hay destello y el LED no parpadea.
+- **Las pantallas en esta fase** se dibujan en un canvas de 128×96 con filtrado "nearest" (aspecto pixel). En la fase 4 el HTML de JOKKI OS se monta encima, en las mismas posiciones (`SCREEN_CENTERS`).
+- **Bus de botones** (`src/console/input.ts`): clic en el botón 3D y teclado pasan por el mismo `consoleInput.press()`. El botón se hunde 80 ms (40 ms bajada + 40 ms subida) y suena; la cruceta se inclina hacia la dirección pulsada. JOKKI OS escuchará este mismo bus en la fase 4.
+- **Teclado**: solo se captura con la consola activa. Con la consola cerrada, Tab sigue sirviendo para navegar la página. No se capturan teclas si el foco está en un campo de texto.
+- **Provisional de esta fase**: B / Escape cierran la consola. En la fase 4, B solo cerrará desde el menú principal de JOKKI OS.
+- **Botón "✕ CERRAR (Esc)"** fijo arriba en el centro mientras la consola está abierta, de 44 px de alto como mínimo y con estilo pixel (`.pixel-button`, reutilizable).
+- **Sonidos** (`src/audio/sfx.ts`): sintetizados con Web Audio, sin archivos. Incluye clic de botón, bisagra, melodía de arranque, y "bip" de cursor y confirmar para la fase 4. Respetan el ajuste `sfx` (sí/no) y el AudioContext se crea tras el primer gesto del usuario.
+- **Sombra falsa** (`scene/BlobShadow.tsx`): plano con degradado radial bajo la consola. Se reutilizará para los objetos de la mesa (fase 7).
+- **Hover** con la consola cerrada: sube 1.2 cm, contorno celeste y cursor de mano.
+- **Ajuste de postprocesado**: el ruido de película se bajó (opacidad 0.12, sin `premultiply`), porque generaba destellos de colores sobre el metal.

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useAppStore, type Quality } from '../store/useAppStore'
+import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from '../store/useSettingsStore'
 
 const LEVELS: Quality[] = ['alta', 'media', 'baja']
 
 /**
- * Panel de depuración: FPS y calidad. Solo aparece en desarrollo o con ?debug
+ * Panel de depuración: FPS, calidad y color de consola. Solo aparece en desarrollo o con ?debug
  * en la URL. El selector definitivo de calidad irá en Ajustes y en el botón
  * fijo de opciones (fases 4 y 8).
  */
@@ -15,6 +16,8 @@ export function DebugPanel() {
   const isMobile = useAppStore((s) => s.isMobile)
   const reducedMotion = useAppStore((s) => s.reducedMotion)
   const forceQuality = useAppStore((s) => s.forceQuality)
+  const consoleColor = useSettingsStore((s) => s.consoleColor)
+  const setConsoleColor = useSettingsStore((s) => s.setConsoleColor)
   const [fps, setFps] = useState(0)
 
   useEffect(() => {
@@ -56,6 +59,14 @@ export function DebugPanel() {
         <button aria-pressed={!forced} onClick={() => forceQuality(null)}>
           auto
         </button>
+      </div>
+      {/* Provisional hasta la app AJUSTES (fase 4) */}
+      <div className="debug-panel__row">
+        {(Object.keys(CONSOLE_COLORS) as ConsoleColor[]).map((c) => (
+          <button key={c} aria-pressed={consoleColor === c} onClick={() => setConsoleColor(c)}>
+            {c}
+          </button>
+        ))}
       </div>
     </div>
   )

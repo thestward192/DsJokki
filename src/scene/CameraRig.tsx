@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { easing } from 'maath'
+import gsap from 'gsap'
 import * as THREE from 'three'
+import { CONSOLE_POSES } from '../console/dims'
 import { useAppStore } from '../store/useAppStore'
+import { isFocused, useConsoleStore } from '../store/useConsoleStore'
 
 /**
  * Encuadres base (DESIGN §4 y §9.2). La mesa está en y≈0.75, la consola
- * en el origen de la mesa y el ventanal al fondo (z negativo).
+ * en el centro de la mesa y el ventanal al fondo (z negativo).
  */
 export const CAMERA_POSES = {
   desktop: { position: new THREE.Vector3(0, 1.45, 3.4), target: new THREE.Vector3(0, 1.2, -1.0), fov: 40 },
@@ -18,27 +21,48 @@ const MAX_ROT = THREE.MathUtils.degToRad(3) // ±3° de giro
 const MAX_POS = 0.15 // ±0.15 de posición
 
 /**
- * Cámara inicial + parallax suave con el puntero.
+ * Cámara: pose base (animada con GSAP entre la vista general y la consola)
+ * + parallax suave con el puntero encima (solo en la vista general).
  * El giroscopio del celular se añade en la fase 8 (requiere permiso en iOS).
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const isMobile = useAppStore((s) => s.isMobile)
   const reducedMotion = useAppStore((s) => s.reducedMotion)
+  const focused = useConsoleStore((s) => isFocused(s.state))
+
   const pointer = useRef(new THREE.Vector2())
-  const lookAt = useRef(new THREE.Vector3())
-  const tmpPos = useRef(new THREE.Vector3())
+  const basePos = useRef(new THREE.Vector3())
+  const baseTarget = useRef(new THREE.Vector3())
+  const offPos = useRef(new THREE.Vector3())
+  const offTarget = useRef(new THREE.Vector3())
+  const first = useRef(true)
 
-  const pose = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
+  const room = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
+  const consolePose = isMobile ? CONSOLE_POSES.mobile : CONSOLE_POSES.desktop
 
-  // Al cambiar de encuadre, salta directamente (sin animación larga).
+  // FOV según dispositivo
   useEffect(() => {
-    camera.position.copy(pose.position)
-    camera.fov = pose.fov
+    camera.fov = room.fov
     camera.updateProjectionMatrix()
-    lookAt.current.copy(pose.target)
-    camera.lookAt(lookAt.current)
-  }, [camera, pose])
+  }, [camera, room])
+
+  // Movimiento entre la vista general y la consola
+  useEffect(() => {
+    const dest = focused ? consolePose : room
+    gsap.killTweensOf(basePos.current)
+    gsap.killTweensOf(baseTarget.current)
+    if (first.current || reducedMotion) {
+      // Primer frame o "reducir movimiento": sin animación larga de cámara
+      basePos.current.copy(dest.position)
+      baseTarget.current.copy(dest.target)
+      first.current = false
+      return
+    }
+    const opts = { duration: focused ? 1.2 : 1.0, ease: 'power3.inOut' }
+    gsap.to(basePos.current, { ...opts, x: dest.position.x, y: dest.position.y, z: dest.position.z })
+    gsap.to(baseTarget.current, { ...opts, x: dest.target.x, y: dest.target.y, z: dest.target.z })
+  }, [focused, room, consolePose, reducedMotion])
 
   // Se escucha en window para que el parallax funcione aunque haya HTML encima.
   useEffect(() => {
@@ -50,21 +74,17 @@ export function CameraRig() {
     return () => window.removeEventListener('pointermove', onMove)
   }, [])
 
+  const zero = useRef(new THREE.Vector2())
   useFrame((_, delta) => {
-    const p = reducedMotion || isMobile ? new THREE.Vector2() : pointer.current
-    tmpPos.current.set(pose.position.x + p.x * MAX_POS, pose.position.y + p.y * MAX_POS * 0.6, pose.position.z)
-    easing.damp3(camera.position, tmpPos.current, 0.35, delta)
+    const p = reducedMotion || isMobile || focused ? zero.current : pointer.current
+    // Desplazamiento de parallax suavizado (independiente de la animación GSAP)
+    easing.damp3(offPos.current, [p.x * MAX_POS, p.y * MAX_POS * 0.6, 0], 0.35, delta)
+    const dist = room.position.distanceTo(room.target)
+    const reach = Math.tan(MAX_ROT) * dist
+    easing.damp3(offTarget.current, [p.x * reach, p.y * reach * 0.6, 0], 0.35, delta)
 
-    // Giro: desplazamos el punto de mira para ±3° como máximo.
-    const dist = pose.position.distanceTo(pose.target)
-    const offset = Math.tan(MAX_ROT) * dist
-    easing.damp3(
-      lookAt.current,
-      [pose.target.x + p.x * offset, pose.target.y + p.y * offset * 0.6, pose.target.z],
-      0.35,
-      delta,
-    )
-    camera.lookAt(lookAt.current)
+    camera.position.copy(basePos.current).add(offPos.current)
+    camera.lookAt(baseTarget.current.x + offTarget.current.x, baseTarget.current.y + offTarget.current.y, baseTarget.current.z + offTarget.current.z)
   })
 
   return null
