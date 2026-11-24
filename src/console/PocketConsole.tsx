@@ -11,7 +11,7 @@ import { useAppStore } from '../store/useAppStore'
 import { useConsoleStore } from '../store/useConsoleStore'
 import { CONSOLE_COLORS, useSettingsStore } from '../store/useSettingsStore'
 import { DPad, FaceButtons, SmallButtons } from './ConsoleButtons'
-import { BOTTOM_SCREEN_Z, POCKET } from './dims'
+import { BOTTOM_SCREEN_Z, CONTROLS, POCKET } from './dims'
 import { Screen } from './Screen'
 import { ScreenHtml } from './ScreenHtml'
 import { PlayerAnchor } from '../player/PlayerAnchor'
@@ -149,16 +149,16 @@ export function PocketConsole() {
             </ScreenHtml>
           )}
         </group>
-        <DPad position={[-0.118, 0, -0.01]} />
-        <FaceButtons position={[0.118, 0, -0.014]} />
-        <SmallButtons position={[0.118, 0, 0.072]} />
+        <DPad position={[-CONTROLS.x, 0, -0.012]} />
+        <FaceButtons position={[CONTROLS.x, 0, CONTROLS.faceZ]} />
+        <SmallButtons position={[CONTROLS.x, 0, CONTROLS.smallZ]} />
       </group>
       {/* LED en el canto frontal: se ve con la tapa cerrada */}
-      <mesh position={[-0.13, baseT / 2, D / 2 + 0.0008]}>
+      <mesh position={[-W / 2 + 0.04, baseT / 2, D / 2 + 0.0008]}>
         <planeGeometry args={[0.008, 0.004]} />
         <meshBasicMaterial ref={led} color={LED_GREEN} toneMapped={false} />
       </mesh>
-      <mesh position={[-0.105, baseT / 2, D / 2 + 0.0008]}>
+      <mesh position={[-W / 2 + 0.065, baseT / 2, D / 2 + 0.0008]}>
         <planeGeometry args={[0.03, 0.0075]} />
         <meshBasicMaterial map={powerLabel} transparent depthWrite={false} />
       </mesh>
@@ -193,8 +193,8 @@ export function PocketConsole() {
               </ScreenHtml>
             )}
             {[-1, 1].map((s) => (
-              <mesh key={s} position={[s * 0.118, 0.0006, 0]} rotation-x={-Math.PI / 2}>
-                <planeGeometry args={[0.03, 0.045]} />
+              <mesh key={s} position={[s * CONTROLS.x, 0.0006, 0]} rotation-x={-Math.PI / 2}>
+                <planeGeometry args={[0.036, 0.06]} />
                 <meshBasicMaterial map={grille} transparent depthWrite={false} />
               </mesh>
             ))}
@@ -202,7 +202,7 @@ export function PocketConsole() {
 
           {/* Orejas de gato en el borde superior de la tapa */}
           {[-1, 1].map((s) => (
-            <mesh key={s} position={[s * 0.11, GAP + lidT / 2, D / 2 + 0.012]} rotation-x={Math.PI / 2} rotation-z={s * -0.25}>
+            <mesh key={s} position={[s * 0.13, GAP + lidT / 2, D / 2 + 0.012]} rotation-x={Math.PI / 2} rotation-z={s * -0.25}>
               <coneGeometry args={[0.02, 0.032, 3]} />
               <primitive object={shell} attach="material" />
             </mesh>

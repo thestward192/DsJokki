@@ -4,6 +4,7 @@ import { easing } from 'maath'
 import gsap from 'gsap'
 import * as THREE from 'three'
 import { CONSOLE_POSES } from '../console/dims'
+import { useGyroscope } from '../hooks/useGyroscope'
 import { useAppStore } from '../store/useAppStore'
 import { isFocused, useConsoleStore } from '../store/useConsoleStore'
 
@@ -13,8 +14,9 @@ import { isFocused, useConsoleStore } from '../store/useConsoleStore'
  */
 export const CAMERA_POSES = {
   desktop: { position: new THREE.Vector3(0, 1.45, 3.4), target: new THREE.Vector3(0, 1.2, -1.0), fov: 40 },
-  // Celular vertical: más alta y con FOV mayor para que quepan mesa y ventanal (ajuste fino en fase 8).
-  mobile: { position: new THREE.Vector3(0, 1.85, 4.0), target: new THREE.Vector3(0, 1.3, -1.0), fov: 58 },
+  // Celular vertical (§9.2): más cerca y más arriba; la mesa y la consola llenan
+  // la parte baja y el ventanal queda arriba.
+  mobile: { position: new THREE.Vector3(0, 1.9, 2.3), target: new THREE.Vector3(0, 1.24, -0.7), fov: 62 },
 }
 
 const MAX_ROT = THREE.MathUtils.degToRad(3) // ±3° de giro
@@ -23,7 +25,7 @@ const MAX_POS = 0.15 // ±0.15 de posición
 /**
  * Cámara: pose base (animada con GSAP entre la vista general y la consola)
  * + parallax suave con el puntero encima (solo en la vista general).
- * El giroscopio del celular se añade en la fase 8 (requiere permiso en iOS).
+ * En celular, el parallax sale del giroscopio (si hay permiso).
  */
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
@@ -32,6 +34,7 @@ export function CameraRig() {
   const focused = useConsoleStore((s) => isFocused(s.state))
 
   const pointer = useRef(new THREE.Vector2())
+  const gyro = useGyroscope(isMobile && !reducedMotion)
   const basePos = useRef(new THREE.Vector3())
   const baseTarget = useRef(new THREE.Vector3())
   const offPos = useRef(new THREE.Vector3())
@@ -76,7 +79,7 @@ export function CameraRig() {
 
   const zero = useRef(new THREE.Vector2())
   useFrame((_, delta) => {
-    const p = reducedMotion || isMobile || focused ? zero.current : pointer.current
+    const p = reducedMotion || focused ? zero.current : isMobile ? gyro.current : pointer.current
     // Desplazamiento de parallax suavizado (independiente de la animación GSAP)
     easing.damp3(offPos.current, [p.x * MAX_POS, p.y * MAX_POS * 0.6, 0], 0.35, delta)
     const dist = room.position.distanceTo(room.target)

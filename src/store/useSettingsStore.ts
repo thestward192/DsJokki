@@ -23,6 +23,8 @@ export interface Persisted {
   largeText: boolean
   highContrast: boolean
   reduceMotion: boolean
+  /** Sonido ambiente (lluvia, ciudad, tren) — botón de silencio §10 */
+  ambient: boolean
   platform: Platform
 }
 
@@ -33,6 +35,7 @@ const DEFAULTS: Persisted = {
   largeText: false,
   highContrast: false,
   reduceMotion: false,
+  ambient: true,
   platform: 'youtube', // YouTube es la principal (§8.3)
 }
 
@@ -49,6 +52,7 @@ function load(): Persisted {
       largeText: bool('largeText'),
       highContrast: bool('highContrast'),
       reduceMotion: bool('reduceMotion'),
+      ambient: bool('ambient'),
       platform: data.platform === 'spotify' ? 'spotify' : 'youtube',
     }
   } catch {

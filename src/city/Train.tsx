@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { makeCanvasTexture } from '../scene/canvasTexture'
+import { trainPassing } from '../audio/ambientSound'
 
 const LENGTH = 7
 const FROM = -16
@@ -51,6 +52,7 @@ export function Train({ z = -8.4, y = 0.62 }: { z?: number; y?: number }) {
         // Sale por un lado o por el otro
         s.dir = Math.random() < 0.5 ? 1 : -1
         s.x = s.dir > 0 ? FROM : TO
+        trainPassing(CROSS_TIME)
       }
       return
     }

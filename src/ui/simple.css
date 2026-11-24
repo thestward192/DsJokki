@@ -1,0 +1,111 @@
+/* Versión simple 2D (DESIGN §9.5). Página normal con scroll. */
+.simple {
+  --os-font: 'DotGothic16', 'Courier New', monospace;
+  min-height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  font-family: var(--os-font);
+  color: var(--white);
+  background: var(--night-deep);
+  overflow-y: auto;
+  height: 100%;
+  touch-action: auto;
+}
+.simple h2 {
+  font-size: 18px;
+  color: var(--orange);
+  margin: 32px 0 12px;
+  border-bottom: 2px solid var(--sky-light);
+  padding-bottom: 4px;
+}
+.simple a {
+  color: var(--sky-light);
+}
+.simple__header {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.simple__cover {
+  width: 160px;
+  height: 160px;
+  border: 3px solid var(--white);
+  flex: none;
+}
+.simple__artist {
+  margin: 0;
+  color: var(--sky-light);
+}
+.simple__title {
+  margin: 4px 0 16px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.simple__btn {
+  display: inline-block;
+  font: inherit;
+  color: var(--white) !important;
+  background: var(--night-deep);
+  border: 3px solid var(--white);
+  box-shadow: 4px 4px 0 var(--orange);
+  padding: 10px 14px;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.simple__btn--main {
+  background: var(--orange);
+}
+.simple__songs {
+  margin: 0;
+  padding-left: 28px;
+  display: grid;
+  gap: 10px;
+}
+.simple__songs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.simple__song-links {
+  display: flex;
+  gap: 14px;
+}
+.simple__soon {
+  color: #7b86b3;
+  font-size: 13px;
+}
+.simple__shop,
+.simple__social {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.simple__shop button {
+  font: inherit;
+  color: var(--white);
+  background: var(--midnight);
+  border: 2px solid var(--sky-light);
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.simple__social a,
+.simple__social .simple__soon {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 2px solid var(--midnight);
+  min-height: 44px;
+}
+.simple__social span {
+  color: #9aa6d6;
+}
+.simple__footer {
+  margin-top: 40px;
+}

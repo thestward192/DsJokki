@@ -7,8 +7,8 @@ import { useSettingsStore } from '../store/useSettingsStore'
  */
 let ctx: AudioContext | null = null
 
-function audio(): AudioContext | null {
-  if (!useSettingsStore.getState().sfx) return null
+/** AudioContext compartido (efectos + ambiente). Crear solo tras un gesto. */
+export function getAudioContext(): AudioContext | null {
   try {
     if (!ctx) ctx = new AudioContext()
     if (ctx.state === 'suspended') void ctx.resume()
@@ -16,6 +16,11 @@ function audio(): AudioContext | null {
   } catch {
     return null
   }
+}
+
+function audio(): AudioContext | null {
+  if (!useSettingsStore.getState().sfx) return null
+  return getAudioContext()
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'square', gain = 0.06) {

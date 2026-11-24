@@ -1,4 +1,6 @@
+import { useMemo } from 'react'
 import { palette } from '../data/palette'
+import { useQualityPreset } from '../store/useAppStore'
 import { Lanterns } from './Lanterns'
 import { NeonSigns } from './NeonSigns'
 import { SkylineLayer } from './SkylineLayer'
@@ -65,14 +67,24 @@ const NEAR: SkylineOptions = {
   hazeColor: palette.midnight,
 }
 
+/** Misma capa con el canvas a otra resolución (calidad baja = mitad). */
+function scaled(o: SkylineOptions, k: number): SkylineOptions {
+  if (k === 1) return o
+  return { ...o, width: o.width * k, height: o.height * k, minW: o.minW * k, maxW: o.maxW * k, windowSize: [Math.max(2, o.windowSize[0] * k), Math.max(2, o.windowSize[1] * k)] }
+}
+
 export function City() {
+  const { cityFull, textureScale } = useQualityPreset()
+  const mid = useMemo(() => scaled(MID, textureScale), [textureScale])
+  const near = useMemo(() => scaled(NEAR, textureScale), [textureScale])
   return (
     <group>
       <Sky />
-      <Tower />
-      <SkylineLayer z={-15} size={[34, 6]} bottom={-2} options={FAR} />
-      <SkylineLayer z={-10} size={[24, 9]} bottom={-3.5} options={MID} blinking={40} />
-      <SkylineLayer z={-6} size={[12, 6]} bottom={-3.4} options={NEAR} blinking={16} />
+      {/* En calidad baja se quitan la capa lejana y la torre (§9.2) */}
+      {cityFull && <Tower />}
+      {cityFull && <SkylineLayer z={-15} size={[34, 6]} bottom={-2} options={FAR} />}
+      <SkylineLayer z={-10} size={[24, 9]} bottom={-3.5} options={mid} blinking={cityFull ? 40 : 20} />
+      <SkylineLayer z={-6} size={[12, 6]} bottom={-3.4} options={near} blinking={cityFull ? 16 : 8} />
       <CityHaze />
       <Train />
       <Airplane />

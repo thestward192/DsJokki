@@ -14,7 +14,10 @@ import { Window } from './Window'
 import { RainGlass } from './RainGlass'
 import { Cat } from './Cat'
 import { DustMotes } from './DustMotes'
-import { DeskItems } from './desk/DeskItems'
+import { lazy, Suspense } from 'react'
+
+// Objetos de la mesa no esenciales: se cargan después de la primera vista (§9.4)
+const DeskItems = lazy(() => import('./desk/DeskItems').then((m) => ({ default: m.DeskItems })))
 
 /**
  * La habitación de Jokki (DESIGN §4 y §5.2). Un componente por objeto:
@@ -33,7 +36,9 @@ export function Room() {
       <Desk />
       <DeskLamp />
       <LedStrip />
-      <DeskItems />
+      <Suspense fallback={null}>
+        <DeskItems />
+      </Suspense>
       <Shelf />
       <WallDecor />
       <Garland />

@@ -471,3 +471,146 @@ canvas {
     opacity: 0;
   }
 }
+
+/* ── Fase 8: interfaz fija (DESIGN §10) ── */
+.hud {
+  position: fixed;
+  z-index: 47;
+  display: flex;
+  gap: 8px;
+}
+.hud--top-left {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+.hud--top-right {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100vw - 140px);
+}
+.hud--bottom-right {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+}
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 13px/1 'DotGothic16', monospace;
+  color: var(--white);
+  text-decoration: none;
+  background: rgba(11, 16, 38, 0.82);
+  border: 2px solid var(--white);
+  box-shadow: 3px 3px 0 var(--orange);
+  cursor: pointer;
+}
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  background: var(--orange);
+  outline: none;
+}
+.hud-btn--social {
+  min-width: 40px;
+  padding: 0 6px;
+}
+.hud-btn.is-soon {
+  opacity: 0.55;
+}
+@media (max-width: 480px) {
+  /* En celular las redes pasan a 2 filas pequeñas para no tapar el ventanal */
+  .hud-btn--social {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 var(--orange);
+  }
+  .hud--top-right {
+    gap: 6px;
+    max-width: 130px;
+  }
+}
+
+.hud-panel {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  width: min(280px, calc(100vw - 24px));
+  padding: 12px;
+  font: 13px/1.3 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.95);
+  border: 3px solid var(--white);
+  box-shadow: 4px 4px 0 3px var(--orange);
+  display: grid;
+  gap: 10px;
+}
+.hud-panel__title {
+  margin: 0;
+  color: var(--orange);
+}
+.hud-panel__group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.hud-panel__group legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--sky-light);
+}
+.hud-panel__row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.hud-panel button {
+  font: inherit;
+  color: var(--white);
+  background: var(--midnight);
+  border: 2px solid var(--sky-light);
+  padding: 6px 8px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.hud-panel button[aria-pressed='true'] {
+  background: var(--orange);
+  border-color: var(--white);
+}
+.hud-panel__check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+}
+.hud-panel__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--orange);
+}
+
+/* Mini reproductor / barra: encima de los botones fijos de abajo a la derecha */
+.player-host.is-floating {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
+}
+
+.boot-fallback {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 16px 'DotGothic16', monospace;
+  color: var(--sky-light);
+  background: var(--night-deep);
+}
+
+/* El panel de depuración sube un poco para no chocar con los botones */
+.debug-panel {
+  bottom: 70px;
+}

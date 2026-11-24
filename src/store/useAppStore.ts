@@ -71,9 +71,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
 /** Ajustes concretos derivados de cada nivel. Un solo sitio para afinarlos. */
 export const qualityPresets = {
-  alta: { dpr: [1, 2] as [number, number], shadows: true, bloom: 1.0, aberration: true, noise: true, outlines: true, reflector: true, particles: 1 },
-  media: { dpr: [1, 1.5] as [number, number], shadows: false, bloom: 0.8, aberration: false, noise: true, outlines: true, reflector: false, particles: 0.5 },
-  baja: { dpr: [0.75, 1] as [number, number], shadows: false, bloom: 0.6, aberration: false, noise: false, outlines: false, reflector: false, particles: 0.25 },
+  alta: { dpr: [1, 2] as [number, number], shadows: true, bloom: 1.0, aberration: true, noise: true, outlines: true, reflector: true, particles: 1, cityFull: true, textureScale: 1 },
+  media: { dpr: [1, 1.5] as [number, number], shadows: false, bloom: 0.8, aberration: false, noise: true, outlines: true, reflector: false, particles: 0.5, cityFull: true, textureScale: 1 },
+  // Baja: ciudad con menos capas y texturas a mitad de resolución (§9.2)
+  baja: { dpr: [0.75, 1] as [number, number], shadows: false, bloom: 0.6, aberration: false, noise: false, outlines: false, reflector: false, particles: 0.25, cityFull: false, textureScale: 0.5 },
 } satisfies Record<Quality, unknown>
 
 export function useQualityPreset() {

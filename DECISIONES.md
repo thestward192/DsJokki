@@ -244,3 +244,44 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Accesibilidad**: los objetos 3D no se pueden usar con teclado. Todo lo que enlazan (tienda, redes) también está en JOKKI OS, y estará en los enlaces fijos de la fase 8, que sí se usan con teclado.
 - **Pendiente para la fase 8/9**: carga diferida de los objetos no esenciales de la mesa (§9.4).
 - **Nota de pruebas**: en una ocasión un clic en el centro de la consola no la abrió tras pasar el ratón por el vinilo. No se pudo reproducir, y en el navegador de pruebas (oculto, a ~1 FPS) la cámara aún se movía por el parallax. A vigilar en un equipo real.
+
+---
+
+## Datos recibidos
+
+- **IDs de YouTube reales** de las 7 canciones y de la lista del álbum (`OLAK5uy_…`), sacados de la lista que pasó el cliente. Probado: la canción 1 suena dentro de la consola (1:46). Spotify y los BPM siguen PENDIENTE.
+- El modo `?demo` ya solo rellena Spotify (YouTube tiene los IDs reales).
+
+---
+
+## Fase 8 — Responsive y rendimiento
+
+- **Pantallas de la consola más grandes** (petición del cliente): la consola pasa de 34 a 40 cm de ancho y las pantallas de 15.2 a **22 cm** (≈55 % del ancho, antes ≈45 %).
+  - Cruceta y botones se reacomodan a los lados (`CONTROLS` en `console/dims.ts`); START/SELECT bajo los botones; rejillas y orejas recolocadas.
+  - Cámara de la consola reajustada: en 1280×720 cada pantalla pasa de ~220×140 px a **~300×190 px**, casi 1:1 con su interfaz de 320×240, así que se lee nítida.
+  - Los objetos cercanos de la mesa (stickers, auriculares, gashapon) se apartaron un poco.
+- **GSAP sin "lag smoothing"**: las animaciones terminan a su hora aunque el dispositivo vaya a pocos FPS. Antes, en un celular lento, la apertura podía durar el triple.
+- **Celular — encuadre de la habitación**: cámara más cerca y alta (FOV 62°). El ventanal queda arriba, la mesa y la consola en el centro y el gato a la vista; arriba y abajo hay sitio para la interfaz fija.
+- **Giroscopio** (`hooks/useGyroscope.ts`): en celular el parallax sale de la inclinación del teléfono, relativa a la postura inicial. En iOS el permiso se pide con el primer toque; en Android no hace falta. **Solo funciona en HTTPS**: en `npm run dev` por la red local no se verá. Se desactiva con "reducir movimiento".
+- **Niveles de calidad**:
+  - Nuevo en `baja`: sin capa lejana de ciudad ni torre, texturas de la ciudad a mitad de resolución y la mitad de ventanas que se encienden.
+  - Ya existía: DPR, sombras (solo alta), bloom, aberración (alta y nunca en celular), ruido, contornos (alta/media), reflector (alta), partículas y capas de lluvia.
+  - En celular la calidad automática nunca sube sola a `alta`.
+- **Interfaz fija (§10)** (`ui/Hud.tsx`), HTML normal que se usa con teclado:
+  - Arriba a la izquierda: **SHOP**.
+  - Arriba a la derecha: **redes**. Llevan abreviaturas (IG, TT, X, YT, SP, TW) en cajas pixel en vez de los logos de cada red, por la regla de no usar logos de marcas (§3.5). Las PENDIENTE salen atenuadas y dicen "¡próximamente!".
+  - Abajo a la derecha: **silencio** del sonido ambiente y **opciones** (calidad AUTO/ALTA/MEDIA/BAJA, sonido ambiente, sonidos de la interfaz, reducir movimiento y "Ver versión simple").
+  - En celular con la consola abierta se ocultan los botones de abajo, porque ahí están A y B.
+  - El mini reproductor y la barra de Spotify suben para no chocar con ellos.
+- **Sonido ambiente** (`audio/ambientSound.ts`), sintetizado sin archivos:
+  - Lluvia (su volumen sigue la lluvia del mood), rumor grave de ciudad y el tren al cruzar.
+  - Empieza con el primer clic o tecla, **baja al 30 % cuando suena música** y se silencia con el botón (se recuerda).
+- **Versión simple (§9.5)** (`ui/SimplePage.tsx`): portada, las 7 canciones con enlace a YouTube (y a Spotify cuando haya URIs), botón "Escuchar el disco en YouTube" (lista del álbum), tienda y redes.
+  - Se abre automáticamente si no hay WebGL, o desde Opciones (`?simple` en la URL). Tiene botón para volver al 3D.
+  - Cambiar de versión recarga la página, para que no quede música a medias.
+- **Carga (§9.4)**:
+  - La escena 3D se carga como trozo aparte (`React.lazy`): la versión simple **no descarga three.js** (~110 KB gzip en total).
+  - Los objetos de la mesa se cargan después de la primera vista.
+  - El sonido ambiente se carga con la escena.
+  - Mientras carga se ve "Viajando a Tokio…"; la pantalla de carga completa es de la fase 9.
+- **Peso**: entrada ~110 KB gzip; escena 3D ~340 KB gzip en total. Muy por debajo de los 8 MB.

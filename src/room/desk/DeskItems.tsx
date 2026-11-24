@@ -26,11 +26,11 @@ const P = {
   postIts: [-0.25, Y, -0.48] as V3,
   charger: [0.24, Y, -0.45] as V3,
   vinyl: [1.0, Y, -0.32] as V3,
-  headphones: [0.42, Y, 0.02] as V3,
+  headphones: [0.45, Y, 0.0] as V3,
   plush: [0.72, Y, 0.0] as V3,
   ticket: [-0.5, Y, 0.26] as V3,
-  stickers: [-0.24, Y, 0.24] as V3,
-  gashapon: [0.36, Y, 0.27] as V3,
+  stickers: [-0.32, Y, 0.25] as V3,
+  gashapon: [0.4, Y, 0.28] as V3,
 }
 
 export function DeskItems() {
@@ -38,8 +38,8 @@ export function DeskItems() {
   // Cable de los auriculares hasta el lateral derecho de la consola
   const headphoneCable: V3[] = [
     [P.headphones[0] - 0.09, Y + 0.012, P.headphones[2] - 0.03],
-    [0.3, Y + 0.004, 0.12],
-    [0.22, Y + 0.003, 0.05],
+    [0.34, Y + 0.004, 0.12],
+    [0.27, Y + 0.003, 0.06],
     [c.x + POCKET.width / 2 + 0.004, Y + 0.012, c.z + 0.02],
   ]
   // Cable del cargador que se pierde por detrás de la mesa
