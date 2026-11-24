@@ -1,5 +1,5 @@
-// DESIGN §8.1. Los IDs y los BPM se rellenan después; la app debe funcionar
-// aunque falten (se muestra "Próximamente").
+// DESIGN §8.1. IDs de YouTube del álbum oficial (lista facilitada por el cliente).
+// Spotify y BPM siguen PENDIENTE; la app funciona aunque falten ("Próximamente").
 
 export const PENDING = 'PENDIENTE'
 
@@ -21,17 +21,17 @@ export const album = {
   artistJp: 'ジョツキ',
   cover: '/textures/cover.jpg', // PENDIENTE: aún no existe, se usa una portada dibujada
   spotifyAlbumUri: 'spotify:album:PENDIENTE',
-  youtubePlaylistId: 'PENDIENTE',
+  youtubePlaylistId: 'OLAK5uy_mSWOj8uWaXohLXMgqOvfdlc33MLTaj9OE',
 }
 
 export const songs: Song[] = [
-  { n: 1, title: 'Solo necesitaba ir a Japón', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'atardecer' },
-  { n: 2, title: 'Estoy de bajón', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'lluvia' },
-  { n: 3, title: 'Tu prioridad', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'neon' },
-  { n: 4, title: 'Nada me suele gustar', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'noche-clara' },
-  { n: 5, title: 'No sé', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'niebla' },
-  { n: 6, title: '¿Y si no voy?', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'amanecer' },
-  { n: 7, title: 'Sigo de bajón', youtubeId: 'PENDIENTE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'lluvia-fuerte' },
+  { n: 1, title: 'Solo necesitaba ir a Japón', youtubeId: 'aPkTM4yYa2g', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'atardecer' },
+  { n: 2, title: 'Estoy de bajón', youtubeId: 'xMzIb41f_FI', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'lluvia' },
+  { n: 3, title: 'Tu prioridad', youtubeId: '0Nm9Lr4OS0k', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'neon' },
+  { n: 4, title: 'Nada me suele gustar', youtubeId: 'ePHQa5WiMAE', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'noche-clara' },
+  { n: 5, title: 'No sé', youtubeId: 'k2aFUxACi6g', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'niebla' },
+  { n: 6, title: '¿Y si no voy?', youtubeId: 'WqPRgOVvchY', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'amanecer' },
+  { n: 7, title: 'Sigo de bajón', youtubeId: 'HxUzaSjiqw8', spotifyUri: 'spotify:track:PENDIENTE', bpm: 0, mood: 'lluvia-fuerte' },
 ]
 
 /** ¿Tiene dato real? (no vacío y sin "PENDIENTE") */
