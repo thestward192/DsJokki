@@ -1,0 +1,67 @@
+:root {
+  --night-deep: #0b1026;
+  --midnight: #16204a;
+  --tokyo-blue: #3d6fd8;
+  --sky-light: #9cc9ff;
+  --orange: #e8642c;
+  --white: #f4f7ff;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night-deep);
+  color: var(--white);
+  font-family: system-ui, sans-serif;
+  /* Evita el zoom por doble toque y el rebote en móvil */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.debug-panel {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 100;
+  padding: 6px 8px;
+  font: 11px/1.4 ui-monospace, monospace;
+  background: rgba(11, 16, 38, 0.8);
+  border: 1px solid var(--sky-light);
+  border-radius: 4px;
+}
+
+.debug-panel__row {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.debug-panel button {
+  font: inherit;
+  color: var(--white);
+  background: var(--midnight);
+  border: 1px solid var(--tokyo-blue);
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.debug-panel button[aria-pressed='true'] {
+  background: var(--orange);
+  border-color: var(--orange);
+}
