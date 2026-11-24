@@ -11,6 +11,9 @@ import { StreamerSetup } from './StreamerSetup'
 import { Walls } from './Walls'
 import { WallDecor } from './WallDecor'
 import { Window } from './Window'
+import { RainGlass } from './RainGlass'
+import { Cat } from './Cat'
+import { DustMotes } from './DustMotes'
 
 /**
  * La habitación de Jokki (DESIGN §4 y §5.2). Un componente por objeto:
@@ -22,6 +25,9 @@ export function Room() {
     <group>
       <Walls />
       <Window />
+      <RainGlass />
+      <Cat />
+      <DustMotes />
       <Curtain />
       <Desk />
       <DeskLamp />

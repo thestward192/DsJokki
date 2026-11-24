@@ -3,13 +3,14 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { sampleBeat } from '../player/beat'
+import { ambience } from '../scene/ambience'
 import { DESK } from './dims'
 
 const BASE = 2.5
 
 /**
- * Tira LED detrás de la mesa. Pulsa al ritmo de la canción (§8.4).
- * En la fase 6 su color seguirá el `mood` de cada canción.
+ * Tira LED detrás de la mesa. Pulsa al ritmo (§8.4) y su color sigue el
+ * `mood` de la canción (§8.5). `color` es solo el valor inicial.
  */
 export function LedStrip({ color = palette.neonCyan }: { color?: string }) {
   const base = useMemo(() => new THREE.Color(color), [color])
@@ -20,8 +21,12 @@ export function LedStrip({ color = palette.neonCyan }: { color?: string }) {
   useFrame(() => {
     const b = sampleBeat()
     const k = b.energy * b.pulse
+    base.copy(ambience.led)
     material.current?.color.copy(base).multiplyScalar(BASE + k * 2)
-    if (light.current) light.current.intensity = 1.2 + k * 1.5
+    if (light.current) {
+      light.current.color.copy(base)
+      light.current.intensity = 1.2 + k * 1.5
+    }
   })
 
   return (

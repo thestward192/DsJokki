@@ -183,3 +183,33 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Pruebas sin IDs reales**: en `npm run dev`, con **`?demo`** en la URL, las canciones 1 y 2 usan el vídeo de ejemplo de la documentación de YouTube y un episodio de ejemplo de la de Spotify (`src/player/demo.ts`). Ese código no entra en el build de producción (comprobado).
 - **Aviso sobre el tamaño de YouTube**: el iframe mide 320×210 px CSS (por encima del mínimo de 200×200), pero en la vista 3D de escritorio, al verse en perspectiva, ocupa en pantalla unos 220×125 px. En celular (343×225) y en el mini reproductor (240×200) se cumple de sobra. **Conviene que alguien revise las políticas vigentes de la YouTube API** para la vista 3D. Si hace falta, se puede acercar la cámara mientras suena un vídeo.
 - **Pendiente para la fase 8**: el mini reproductor y la barra ocupan la esquina inferior derecha, donde irán los botones de silencio y opciones (§10). Se recolocarán al hacerlos.
+
+---
+
+## Fase 6 — Vida
+
+- **Ambiente por canción** (`src/scene/ambience.ts`): una tabla `MOODS` con, para cada mood, el color de la LED, el neón dominante, la lluvia (0–1), los tres colores del cielo y la niebla (densidad y color). Sin música se usa `base`.
+  - Un único `AmbienceDriver` interpola los valores cada frame (constante de 0.5 s, unos 2 s en total) y los demás los leen. El mood activo es el de la canción cargada, sonando o en pausa.
+  - Matices según §8.5: "atardecer" deja naranja en el horizonte, "amanecer" un azul claro, "noche-clara" no tiene lluvia ni casi niebla, "niebla" lleva mucha bruma y "lluvia-fuerte" la lluvia al máximo.
+  - Lo aplican: el cielo (uniforms del shader), la tira LED y su luz, el letrero de neón del color dominante (que brilla más), la lluvia y la niebla.
+- **Niebla de la ciudad** (`CityHaze.tsx`): dos planos con degradado vertical entre las capas, con color y opacidad según el mood.
+- **Lluvia** (`RainGlass.tsx`): shader sobre el vidrio con gotas que resbalan con estela, más gotitas quietas. La intensidad la marca el mood.
+  - Capas por calidad: alta 3, media 2, baja 1.
+  - Con "reducir movimiento" las gotas se quedan quietas.
+  - Tras la primera prueba se redujo mucho el tamaño de las gotas, porque parecía nieve.
+- **Gato mascota** (`Cat.tsx`, diseño original: blanco con una mancha naranja en el lomo y la punta de la cola naranja, como el sticker):
+  - Duerme hecho un ovillo en el alféizar, con los ojos cerrados (rayitas), y respira.
+  - Al sonar música se despierta (transición suave): levanta la cabeza, abre los ojos, mueve la cola y **cabecea al pulso**, alternando lado en cada golpe.
+  - Con "reducir movimiento" no cabecea ni mueve la cola.
+  - El salto a la mesa tras 5 clics es de la fase 10.
+- **Ventanas que se encienden y apagan**: no se re-sube la textura de la ciudad. Algunas ventanas apagadas se eligen como "conmutables" y se dibujan como cuadritos instanciados delante de la capa (40 en la capa media y 16 en la cercana). Cada ~0.7 s cambian una o dos, como gente encendiendo luces: no es un parpadeo, así que se mantiene con "reducir movimiento".
+- **Neón**:
+  - Zumbido muy leve en todos.
+  - **"夜ねこ" está roto**: apagones irregulares de 50–300 ms.
+  - Ambos efectos se desactivan con "reducir movimiento"; el pulso al ritmo de la fase 5 se mantiene.
+- **Tren** (`Train.tsx`): franja de ventanas cálidas sobre un viaducto entre la capa cercana y la media. Cruza en 7 s cada 20–30 s, en un sentido o en el otro.
+- **Avión** (`Airplane.tsx`): solo luces (roja parpadeante y destello blanco). Cruza el cielo en unos 32 s cada 40–70 s, con una ligera curva. Con "reducir movimiento" la luz queda fija.
+- **Polvo en el haz de la lámpara**: `Sparkles` de drei, muy sutil (24 partículas en alta, menos en media y baja, ninguna si bajan de 4); quieto con "reducir movimiento".
+- **Vapor** (`scene/Steam.tsx`): componente reutilizable (sprites que suben y se desvanecen, con `boost` para agitarlo). **Se monta en la fase 7 junto al ramen**: el vapor sale del ramen y el ramen es un objeto de la mesa, así que no se adelanta.
+- **Sonido ambiente** (lluvia, ciudad, tren): **se deja para la fase 8**, junto al botón fijo de silencio de la §10, que es quien lo controla.
+- El `BeatFrame` ahora incluye el número de pulso (`beat`), para movimientos alternos.

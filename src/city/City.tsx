@@ -5,6 +5,9 @@ import { SkylineLayer } from './SkylineLayer'
 import { Sky } from './Sky'
 import type { SkylineOptions } from './skylineTexture'
 import { Tower } from './Tower'
+import { CityHaze } from './CityHaze'
+import { Train } from './Train'
+import { Airplane } from './Airplane'
 
 /*
  * Ciudad nocturna en capas (DESIGN §5.3). La cámara está a ~1.35 m (piso alto):
@@ -68,8 +71,11 @@ export function City() {
       <Sky />
       <Tower />
       <SkylineLayer z={-15} size={[34, 6]} bottom={-2} options={FAR} />
-      <SkylineLayer z={-10} size={[24, 9]} bottom={-3.5} options={MID} />
-      <SkylineLayer z={-6} size={[12, 6]} bottom={-3.4} options={NEAR} />
+      <SkylineLayer z={-10} size={[24, 9]} bottom={-3.5} options={MID} blinking={40} />
+      <SkylineLayer z={-6} size={[12, 6]} bottom={-3.4} options={NEAR} blinking={16} />
+      <CityHaze />
+      <Train />
+      <Airplane />
       <NeonSigns />
       <Lanterns />
     </group>

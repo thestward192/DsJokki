@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { ambience } from '../scene/ambience'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 
@@ -56,6 +58,13 @@ export function Sky({ z = -22 }: { z?: number }) {
       }),
     [],
   )
+
+  // Colores del cielo según el mood de la canción (transición en ambience.ts)
+  useFrame(() => {
+    material.uniforms.uTop.value.copy(ambience.skyTop)
+    material.uniforms.uMid.value.copy(ambience.skyMid)
+    material.uniforms.uHorizon.value.copy(ambience.skyHorizon)
+  })
 
   return (
     <mesh position={[0, 4, z]} material={material} renderOrder={-10}>

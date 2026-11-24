@@ -19,13 +19,15 @@ export interface BeatFrame {
   pulse: number
   /** Intensidad general 0..1 (0 = no suena nada) */
   energy: number
+  /** Número de pulso desde el inicio (para alternar movimientos) */
+  beat: number
 }
 
 export interface BeatSource {
   sample(): BeatFrame
 }
 
-const SILENT: BeatFrame = { phase: 0, pulse: 0, energy: 0 }
+const SILENT: BeatFrame = { phase: 0, pulse: 0, energy: 0, beat: 0 }
 /** BPM 0 = pendiente: pulso suave genérico (decisión en DECISIONES.md) */
 const FALLBACK_BPM = 80
 const FALLBACK_ENERGY = 0.35
@@ -37,7 +39,7 @@ export class ClockBeatSource implements BeatSource {
     const bpm = songs[current].bpm || FALLBACK_BPM
     const beats = (livePosition() * bpm) / 60
     const phase = beats - Math.floor(beats)
-    return { phase, pulse: Math.exp(-phase * 6), energy: songs[current].bpm ? 1 : FALLBACK_ENERGY }
+    return { phase, pulse: Math.exp(-phase * 6), energy: songs[current].bpm ? 1 : FALLBACK_ENERGY, beat: Math.floor(beats) }
   }
 }
 
@@ -52,6 +54,7 @@ export class AnalyserBeatSource implements BeatSource {
   private avg = 0
   private lastHit = 0
   private interval = 500
+  private count = 0
 
   constructor(ctx: AudioContext, input: AudioNode) {
     this.analyser = ctx.createAnalyser()
@@ -71,9 +74,10 @@ export class AnalyserBeatSource implements BeatSource {
     if (bass > this.avg * 1.35 && now - this.lastHit > 250) {
       this.interval = Math.min(1200, Math.max(300, now - this.lastHit))
       this.lastHit = now
+      this.count++
     }
     const phase = Math.min(1, (now - this.lastHit) / this.interval)
-    return { phase, pulse: Math.exp(-phase * 6), energy: Math.min(1, bass * 2) }
+    return { phase, pulse: Math.exp(-phase * 6), energy: Math.min(1, bass * 2), beat: this.count }
   }
 }
 
