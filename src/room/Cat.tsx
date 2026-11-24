@@ -1,5 +1,9 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef, useState } from 'react'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import gsap from 'gsap'
+import { sfx } from '../audio/sfx'
+import { CAT_CLICK_WINDOW, CAT_CLICKS } from '../data/secret'
+import { useConsoleStore } from '../store/useConsoleStore'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { sampleBeat } from '../player/beat'
@@ -7,7 +11,16 @@ import { Outlined } from '../scene/Outlined'
 import { ToonMaterial } from '../scene/ToonMaterial'
 import { useAppStore } from '../store/useAppStore'
 import { usePlayerStore } from '../store/usePlayerStore'
-import { ROOM, WINDOW } from './dims'
+import { DESK, ROOM, WINDOW } from './dims'
+
+/** Dónde se sienta el gato en la mesa tras el secreto (junto a la consola). */
+const DESK_SPOT = new THREE.Vector3(0.3, DESK.topY + 0.002, -0.24)
+// Constantes (no literales en el render): si la escena se vuelve a renderizar
+// (p. ej. al cambiar la calidad), R3F no debe reasignar la posición del gato.
+const SILL_POS: [number, number, number] = [0.85, WINDOW.bottom + 0.005, ROOM.backZ + 0.14]
+const DESK_POS: [number, number, number] = [DESK_SPOT.x, DESK_SPOT.y, DESK_SPOT.z]
+const SILL_ROT = -1.15
+const DESK_ROT = -0.4
 
 const FUR = palette.white
 const PINK = '#ff9bb8'
@@ -17,9 +30,10 @@ const TAIL_SEGMENTS = 6
  * Gato mascota (diseño original): duerme hecho un ovillo en el alféizar.
  * Cuando suena música se despierta, levanta la cabeza, abre los ojos,
  * mueve la cola y cabecea al ritmo (DESIGN §5.4).
- * El "salto a la mesa" tras 5 clics es de la fase 10.
+ * Secreto (fase 10): 5 clics seguidos → salta a la mesa y se queda junto
+ * a la consola (durante la visita).
  */
-export function Cat({ position = [0.85, WINDOW.bottom + 0.005, ROOM.backZ + 0.14] as [number, number, number] }) {
+export function Cat() {
   const reducedMotion = useAppStore((s) => s.reducedMotion)
   const body = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
@@ -27,6 +41,60 @@ export function Cat({ position = [0.85, WINDOW.bottom + 0.005, ROOM.backZ + 0.14
   const eyesOpen = useRef<THREE.Group>(null)
   const eyesClosed = useRef<THREE.Group>(null)
   const awake = useRef(0) // 0 dormido → 1 despierto (suavizado)
+  const root = useRef<THREE.Group>(null)
+  const clicks = useRef({ count: 0, last: 0, jumped: false })
+  const [onDesk, setOnDesk] = useState(false)
+
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    if (useConsoleStore.getState().state !== 'closed' || clicks.current.jumped) return
+    e.stopPropagation()
+    const now = performance.now()
+    const c = clicks.current
+    c.count = now - c.last < CAT_CLICK_WINDOW ? c.count + 1 : 1
+    c.last = now
+    if (c.count < CAT_CLICKS) {
+      sfx.cursor() // un "miau" mínimo: pista de que pasa algo
+      return
+    }
+    c.jumped = true
+    jumpToDesk()
+  }
+
+  const jumpToDesk = () => {
+    const g = root.current
+    if (!g) return
+    sfx.boing()
+    if (reducedMotion) {
+      setOnDesk(true)
+      return
+    }
+    // Un único tween de 0 a 1: la parábola se calcula a mano (x/z lineales,
+    // y en arco), así no hay tweens compitiendo por la misma propiedad.
+    const from = g.position.clone()
+    const fromRot = g.rotation.y
+    const peak = Math.max(from.y, DESK_SPOT.y) + 0.35
+    const state = { t: 0 }
+    gsap.to(state, {
+      t: 1,
+      duration: 0.9,
+      ease: 'none',
+      onUpdate: () => {
+        const t = state.t
+        const e = t * t * (3 - 2 * t) // suavizado
+        g.position.x = THREE.MathUtils.lerp(from.x, DESK_SPOT.x, e)
+        g.position.z = THREE.MathUtils.lerp(from.z, DESK_SPOT.z, e)
+        // Parábola que pasa por from.y (t=0), peak (t≈0.5) y DESK_SPOT.y (t=1)
+        const base = THREE.MathUtils.lerp(from.y, DESK_SPOT.y, t)
+        g.position.y = base + (peak - (from.y + DESK_SPOT.y) / 2) * 4 * t * (1 - t)
+        g.rotation.y = THREE.MathUtils.lerp(fromRot, DESK_ROT, e)
+      },
+      onComplete: () => {
+        setOnDesk(true)
+        // Pequeño rebote al aterrizar
+        gsap.fromTo(g.scale, { y: 1.1 }, { y: 1.3, duration: 0.18, ease: 'back.out(3)' })
+      },
+    })
+  }
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
@@ -63,7 +131,7 @@ export function Cat({ position = [0.85, WINDOW.bottom + 0.005, ROOM.backZ + 0.14
   })
 
   return (
-    <group position={position} rotation-y={-1.15} scale={1.3}>
+    <group ref={root} position={onDesk ? DESK_POS : SILL_POS} rotation-y={onDesk ? DESK_ROT : SILL_ROT} scale={1.3} onClick={onClick}>
       {/* Cuerpo enroscado */}
       <group ref={body}>
         <mesh position={[0, 0.05, 0]} scale={[1.35, 0.8, 1]}>

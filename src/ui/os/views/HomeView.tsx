@@ -23,7 +23,7 @@ export function HomeView() {
               aria-current={i === homeIndex}
               onClick={() => pointerSelect(i)}
             >
-              <PixelIcon name={app} size={26} />
+              <PixelIcon name={app === 'secreto' && !locked ? 'gato' : app} size={26} />
               <span className="os-tile__label">{copy.apps[app].label}</span>
               {locked && <span className="sr-only">(bloqueada)</span>}
             </button>
@@ -31,7 +31,7 @@ export function HomeView() {
         })}
       </div>
       <div className="os-hintbox" aria-live="polite">
-        <Typewriter key={selected} text={copy.apps[selected].hint} speed={18} />
+        <Typewriter key={selected + String(secretUnlocked)} text={selected === 'secreto' && secretUnlocked ? copy.secret.teaser : copy.apps[selected].hint} speed={18} />
       </div>
     </div>
   )

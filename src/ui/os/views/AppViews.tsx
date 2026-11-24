@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { copy } from '../../../data/copy'
 import { products, socials } from '../../../data/links'
 import { album, isAvailable as isAvailableUrl, songs } from '../../../data/songs'
@@ -223,6 +223,34 @@ function AjustesView() {
   )
 }
 
+/**
+ * App ??? (fase 10): solo se llega con la combinación secreta. El contenido
+ * exclusivo lo define el cliente (PENDIENTE); mientras, "Próximamente…" con
+ * el gato guiñando un ojo.
+ */
+function SecretView() {
+  const reduced = useAppStore((s) => s.reducedMotion)
+  const [wink, setWink] = useState(false)
+  useEffect(() => {
+    if (reduced) {
+      setWink(true)
+      return
+    }
+    const id = window.setInterval(() => setWink((w) => !w), 1400)
+    return () => window.clearInterval(id)
+  }, [reduced])
+  return (
+    <>
+      <AppHeader title={copy.secret.title} />
+      <div className="os-center os-secret">
+        <PixelIcon name={wink ? 'gatoWink' : 'gato'} size={64} title="El gato te guiña un ojo" />
+        <p className="os-big">{copy.secret.soon}</p>
+        <p className="os-dim">{copy.secret.teaser}</p>
+      </div>
+    </>
+  )
+}
+
 export function AppView({ view }: { view: AppId }) {
   switch (view) {
     case 'lista':
@@ -242,15 +270,6 @@ export function AppView({ view }: { view: AppId }) {
     case 'ajustes':
       return <AjustesView />
     case 'secreto':
-      // Se desbloquea en la fase 10. Mientras: "Próximamente…" con el gato
-      return (
-        <>
-          <AppHeader title="???" />
-          <div className="os-center">
-            <PixelIcon name="gato" size={48} />
-            <p>{copy.common.soon}</p>
-          </div>
-        </>
-      )
+      return <SecretView />
   }
 }

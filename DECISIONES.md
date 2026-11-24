@@ -305,3 +305,14 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Imagen para compartir** `public/og.jpg` (1200×630, 69 KB): Tokio de noche con sol naranja, faroles y una caja RPG con "JOKKI · ジョツキ / Solo necesitaba ir a Japón". Generada con canvas a partir de la identidad del sitio (sin la portada real, que sigue PENDIENTE); se puede cambiar por una captura o arte oficial.
 - **Favicon** `public/favicon.svg`: el gato pixel sobre fondo naranja.
 - **Sonidos**: no hubo cambios. Los efectos (fases 3–7) y el ambiente (fase 8) ya cubren la §6.4.
+
+---
+
+## Fase 10 — Secretos
+
+- **Combinación** (`src/data/secret.ts`): ↑ ↓ ← → ↑ ↓ ← → A B, con la consola encendida (cruceta y botones o teclado). Al completarla: fanfarria original, la app **???** queda desbloqueada (guardado en `localStorage`) y se abre sola. La B final se "consume" para que no cierre la consola. Sin probar en el navegador por falta de tiempo; la lógica está en `useOsStore.input`.
+- **App ???**: "Próximamente…" con el gato guiñando un ojo (pixel art original). El contenido exclusivo es PENDIENTE del cliente. En el inicio, el icono pasa de candado a gato y la descripción cambia.
+- **Pista**: el billete de avión lleva un "LOCALIZADOR: ↑↓←→ ↑↓←→ A·B", y el diálogo de la app bloqueada menciona el billete.
+- **Gato**: 5 clics seguidos (menos de 1.5 s entre clics) → salta en parábola a la mesa y se queda junto a la consola durante la visita. Probado. Dos arreglos: la posición del gato usa constantes (antes, al cambiar la calidad automática, la escena se volvía a dibujar y lo devolvía al alféizar) y el salto es un único tween calculado a mano (con varios tweens se quedaba congelado en el aire).
+- **Corrección de la fase 9**: la capa de carga no se desmontaba (el cambio a "leaving" cancelaba el temporizador de salida).
+- **PENDIENTE (petición del cliente)**: quitar la capa 2D del celular y dejar la consola en 3D también en el teléfono, con buen rendimiento.

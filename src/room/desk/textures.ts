@@ -1,5 +1,6 @@
 import { palette } from '../../data/palette'
 import { JP_FONT, makeCanvasTexture } from '../../scene/canvasTexture'
+import { SECRET_HINT } from '../../data/secret'
 
 /**
  * Portada provisional del disco dibujada en canvas (la real, cover.jpg,
@@ -92,8 +93,8 @@ export const ramenSideTexture = () =>
   })
 
 /**
- * Billete de avión (aerolínea inventada). En la fase 10 llevará escrito el
- * código que es pista del secreto.
+ * Billete de avión (aerolínea inventada). El "localizador" de la reserva es
+ * la pista de la combinación secreta (fase 10).
  */
 export const ticketTexture = () =>
   makeCanvasTexture(512, 220, (c, w, h) => {
@@ -129,6 +130,10 @@ export const ticketTexture = () =>
     c.fillStyle = palette.orange
     c.font = `bold 20px ${JP_FONT}`
     c.fillText('日本へ', 16, 204)
+    // Pista del secreto, escrita pequeña como un localizador de reserva
+    c.fillStyle = palette.tokyoBlue
+    c.font = 'bold 15px monospace'
+    c.fillText(SECRET_HINT, 120, 204)
   })
 
 /** Stickers (los mismos motivos que la tienda; provisionales). */

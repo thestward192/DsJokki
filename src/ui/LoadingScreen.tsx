@@ -51,16 +51,19 @@ export function LoadingScreen() {
     return () => window.clearInterval(id)
   }, [reducedMotion])
 
+  // Salida: primero fundido ('leaving') y luego se desmonta ('gone').
+  // 'phase' no va en las dependencias: si no, el paso a 'leaving' cancelaría
+  // el temporizador que lleva a 'gone' y la capa se quedaría en el DOM.
   useEffect(() => {
-    if (!done || phase !== 'loading') return
+    if (!done) return
     const wait = Math.max(0, MIN_VISIBLE_MS - (performance.now() - start.current))
-    const t1 = window.setTimeout(() => setPhase('leaving'), wait)
+    const t1 = window.setTimeout(() => setPhase((p) => (p === 'loading' ? 'leaving' : p)), wait)
     const t2 = window.setTimeout(() => setPhase('gone'), wait + (reducedMotion ? 0 : 500))
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
-  }, [done, phase, reducedMotion])
+  }, [done, reducedMotion])
 
   if (phase === 'gone') return null
   const filled = Math.round(Math.min(1, done ? 1 : shown) * SEGMENTS)

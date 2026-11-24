@@ -7,6 +7,7 @@ import { openExternal, products, SHOP_URL, socials } from '../data/links'
 import { useAppStore, type Quality } from './useAppStore'
 import { useConsoleStore } from './useConsoleStore'
 import { usePlayerStore } from './usePlayerStore'
+import { loadSecretUnlocked, saveSecretUnlocked, SECRET_CODE } from '../data/secret'
 import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from './useSettingsStore'
 
 // ─────────────────────────── Modelo ───────────────────────────
@@ -134,6 +135,9 @@ export function currentQualityOption(): Quality | 'auto' {
   return app.qualityForced ? app.quality : 'auto'
 }
 
+/** Últimos botones pulsados (para detectar la combinación secreta) */
+const codeBuffer: ConsoleButton[] = []
+
 // ─────────────────────────── Store ───────────────────────────
 
 export const useOsStore = create<OsState>((set, get) => {
@@ -232,7 +236,7 @@ export const useOsStore = create<OsState>((set, get) => {
     dialog: null,
     seenWarning: false,
     transition: 0,
-    secretUnlocked: false,
+    secretUnlocked: loadSecretUnlocked(),
 
     bootToPlayer: false,
 
@@ -306,6 +310,19 @@ export const useOsStore = create<OsState>((set, get) => {
         return
       }
       if (consoleState.state !== 'on') return
+
+      // ── Combinación secreta (fase 10): se comprueba antes que nada ──
+      // El último botón (B) se "consume" para que no cierre la consola.
+      codeBuffer.push(b)
+      if (codeBuffer.length > SECRET_CODE.length) codeBuffer.shift()
+      if (codeBuffer.length === SECRET_CODE.length && codeBuffer.every((x, i) => x === SECRET_CODE[i])) {
+        codeBuffer.length = 0
+        const first = !get().secretUnlocked
+        saveSecretUnlocked()
+        sfx.secret()
+        set((s) => ({ secretUnlocked: true, view: 'secreto', index: 0, transition: s.transition + 1, dialog: info(first ? copy.secret.unlocked : copy.secret.again) }))
+        return
+      }
 
       const { view, dialog, homeIndex, index } = get()
 

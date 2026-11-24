@@ -30,7 +30,7 @@ export const copy = {
     youtube: 'YOUTUBE',
     spotify: 'SPOTIFY',
     platformChanged: (p: string) => `Plataforma: ${p}. Cambia con SELECT.`,
-    locked: 'Está cerrado con candado. Dicen que hay una combinación…',
+    locked: 'Está cerrado con candado. Dicen que hay una combinación… y que alguien la apuntó en un billete de avión.',
     opening: (where: string) => `Abriendo ${where}…`,
   },
 
@@ -104,6 +104,15 @@ export const copy = {
     reopenLong: 'Abrir el reproductor en la consola',
     tryOther: (p: string, other: string) => `En ${p} aún no está. Prueba en ${other} (pulsa SELECT).`,
     error: 'No se pudo reproducir',
+  },
+
+  // App ??? (fase 10). PENDIENTE: contenido exclusivo que defina el cliente
+  secret: {
+    unlocked: '¡CÓDIGO ACEPTADO! Has abierto ???. Eres de los míos.',
+    again: 'Ya lo habías abierto, pero me gusta que lo intentes otra vez.',
+    title: '???',
+    soon: 'Próximamente…',
+    teaser: 'Aquí va a haber algo solo para quien llegó hasta aquí. Shhh.',
   },
 
   // Objetos de la habitación (DESIGN §5.1 y §5.2)

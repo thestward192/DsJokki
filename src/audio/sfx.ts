@@ -101,6 +101,12 @@ export const sfx = {
     tone(open ? 220 : 330, 0, 0.08, 'triangle', 0.08)
     tone(open ? 330 : 220, 0.07, 0.1, 'triangle', 0.08)
   },
+  /** Fanfarria de secreto desbloqueado (original) */
+  secret() {
+    const notes = [659.25, 783.99, 987.77, 1318.5, 987.77, 1318.5, 1567.98]
+    notes.forEach((f, i) => tone(f, i * 0.08, 0.12, 'square', 0.05))
+    tone(2093, notes.length * 0.08, 0.5, 'triangle', 0.06)
+  },
   /** Melodía corta de encendido, original (arpegio ascendente 8-bit) */
   boot() {
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5]

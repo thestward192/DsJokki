@@ -197,6 +197,21 @@ export const ICONS: Record<string, string[]> = {
     '...kk..kk...',
     '............',
   ],
+  // Gato guiñando un ojo (app ???)
+  gatoWink: [
+    'k..........k',
+    'kk........kk',
+    'kwk......kwk',
+    'kwwkkkkkkwwk',
+    'kwwwwwwwwwwk',
+    'kwwkwwwwwwwk',
+    'kwwkwwwkkkwk',
+    'kwwwwppwwwwk',
+    'kwwwwwwwwwwk',
+    '.kwwwwwwwwk.',
+    '..kkkkkkkk..',
+    '............',
+  ],
   // Gato (perfil / decoración)
   gato: [
     'k..........k',
