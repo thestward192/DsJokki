@@ -6,7 +6,8 @@ import { useAppStore, useQualityPreset, type Quality } from '../store/useAppStor
 import { CameraRig, CAMERA_POSES } from './CameraRig'
 import { Effects } from './Effects'
 import { Lights } from './Lights'
-import { TestBlocks } from './TestBlocks'
+import { City } from '../city/City'
+import { Room } from '../room/Room'
 
 const LOWER: Record<Quality, Quality> = { alta: 'media', media: 'baja', baja: 'baja' }
 const HIGHER: Record<Quality, Quality> = { alta: 'alta', media: 'alta', baja: 'media' }
@@ -48,14 +49,14 @@ export function Experience() {
       }}
     >
       <color attach="background" args={[palette.nightDeep]} />
-      <fog attach="fog" args={[palette.nightDeep, 6, 18]} />
 
       <QualityMonitor />
       <AdaptiveDpr pixelated />
 
       <CameraRig />
       <Lights />
-      <TestBlocks />
+      <Room />
+      <City />
       <Effects />
     </Canvas>
   )

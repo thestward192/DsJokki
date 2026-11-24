@@ -9,9 +9,9 @@ import { useAppStore } from '../store/useAppStore'
  * en el origen de la mesa y el ventanal al fondo (z negativo).
  */
 export const CAMERA_POSES = {
-  desktop: { position: new THREE.Vector3(0, 1.35, 2.6), target: new THREE.Vector3(0, 1.0, -0.6), fov: 40 },
-  // Celular vertical: más cerca y más arriba, mesa y consola llenan la pantalla.
-  mobile: { position: new THREE.Vector3(0, 1.75, 2.2), target: new THREE.Vector3(0, 1.05, -0.3), fov: 50 },
+  desktop: { position: new THREE.Vector3(0, 1.45, 3.4), target: new THREE.Vector3(0, 1.2, -1.0), fov: 40 },
+  // Celular vertical: más alta y con FOV mayor para que quepan mesa y ventanal (ajuste fino en fase 8).
+  mobile: { position: new THREE.Vector3(0, 1.85, 4.0), target: new THREE.Vector3(0, 1.3, -1.0), fov: 58 },
 }
 
 const MAX_ROT = THREE.MathUtils.degToRad(3) // ±3° de giro

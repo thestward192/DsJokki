@@ -50,3 +50,32 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Panel de depuración** (`src/ui/DebugPanel.tsx`): FPS y selector de calidad. Solo en `npm run dev` o con `?debug` en la URL.
 - **Tamaño del build**: ~1.28 MB JS sin comprimir (~360 KB gzip). Dentro del objetivo de 8 MB; la división en trozos se verá en la fase 8.
 - **Aviso conocido**: `THREE.Clock: This module has been deprecated` puede aparecer en consola. Viene de React Three Fiber, no de nuestro código, y no afecta al funcionamiento.
+
+---
+
+## Fase 2 — Habitación de bloques
+
+- **Medidas centralizadas** en `src/room/dims.ts` (habitación, ventanal, mesa). La superficie de la mesa está en `y = 0.75`: ahí se apoyarán la consola (fase 3) y los objetos (fase 7).
+- **Un componente por objeto** en `src/room/`: `Walls`, `Window`, `Curtain`, `Desk`, `DeskLamp`, `LedStrip`, `Shelf`, `WallDecor`, `Garland`, `Plant`, `ClothesRack`, `Sofa`, `StreamerSetup`. `Room.tsx` solo los compone.
+- **Muebles de la sección 5.2 incluidos ya como bloques** (estante, pósters, tela con kanji, guirnalda, tira LED, sofá con cojín del gato, perchero con merch, setup de streamer, planta). No están asignados a ninguna otra fase y sin ellos la habitación se ve vacía. Sus interacciones (enlaces a la tienda, "Ver en Twitch") llegan en la fase 7.
+- **Distribución** (ajustada respecto al diagrama de la §4 para que todo quepa en 16:9):
+  - Izquierda: estante en la pared y, debajo, la mesita del setup de streamer.
+  - Centro: ventanal y mesa; lámpara en la mesa a la izquierda.
+  - Derecha: póster del disco, planta, perchero contra la pared y sofá en primer plano (asoma por el borde y se descubre con el parallax).
+  - Póster de la gira en la pared derecha y tela con kanji en la izquierda.
+- **La lámpara lleva su propia luz** (`DeskLamp.tsx`): la luz principal del interior viaja con el objeto al cambiarlo por un .glb. Se quitó de `Lights.tsx`.
+- **Cámara de escritorio** reajustada a `(0, 1.45, 3.4)` mirando a `(0, 1.2, -1.0)`: con la anterior solo se veía el ventanal. La del celular se abrió (FOV 58°) para que quepan mesa y ventanal; su ajuste fino es de la fase 8.
+- **Ciudad en capas** (`src/city/`), sin 3D completo:
+  - Cielo con shader de degradado y estrellas (`Sky.tsx`). Sus colores son uniforms para que el `mood` los cambie en la fase 6.
+  - Tres capas de edificios, **cada una es un solo plano** con la silueta y las ventanas dibujadas en canvas (`skylineTexture.ts`). Son 3 draw calls para toda la ciudad, y el parallax sale gratis por la profundidad real (z = -6, -10 y -15).
+  - La generación usa una semilla fija: la ciudad es siempre la misma.
+  - Se usa `alphaTest` en lugar de transparencia: sin problemas de orden y más barato.
+  - Torre de transmisión de diseño propio (celosía simple con aristas iluminadas), no la silueta de ninguna torre real.
+  - Letreros de neón con textos permitidos: ジョツキ, 日本へ, 夜ねこ, 夢の旅, "TU PRIORIDAD" y "NO SÉ". Ninguna tienda real.
+  - Faroles rojos: dos hileras instanciadas sobre una calle, abajo.
+  - Las ventanas que se apagan, el parpadeo del neón, la lluvia, el tren y el avión son de la fase 6.
+- **Texturas en canvas** (`src/scene/canvasTexture.ts`) para pósters, letreros y reflejo del monitor. Los textos japoneses usan las fuentes japonesas del sistema (Hiragino, Yu Gothic, Meiryo, Noto). La portada del póster es **provisional** hasta tener `cover.jpg`.
+- **Reflejo en la mesa**: `MeshReflectorMaterial` muy suave solo en calidad alta; en media y baja la mesa es toon plano.
+- **Contornos**: componente `<Outlined>` que solo dibuja en alta y media. Se aplica a muebles grandes, no a piezas pequeñas, para no disparar los draw calls.
+- **Brillo sin luces extra**: neón, bombillas, guirnalda y faroles usan colores por encima de 1 con `toneMapped={false}`, así el bloom los hace brillar sin añadir luces reales. Las únicas luces nuevas son la de la lámpara y la de la tira LED.
+- **Pendiente para la fase 8**: menos capas de ciudad y texturas a menor resolución en calidad baja.
