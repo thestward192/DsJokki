@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { palette } from '../data/palette'
+import type { Platform } from '../data/songs'
 
 /** Colores de carcasa disponibles en AJUSTES (DESIGN §6.6). */
 export const CONSOLE_COLORS = {
@@ -14,52 +15,62 @@ export type ConsoleColor = keyof typeof CONSOLE_COLORS
 
 const KEY = 'jokki.settings'
 
-interface Persisted {
+/** Ajustes que se recuerdan entre visitas. */
+export interface Persisted {
   consoleColor: ConsoleColor
   sfx: boolean
+  plainFont: boolean
+  largeText: boolean
+  highContrast: boolean
+  reduceMotion: boolean
+  platform: Platform
 }
 
-const DEFAULTS: Persisted = { consoleColor: 'plata', sfx: true }
+const DEFAULTS: Persisted = {
+  consoleColor: 'plata',
+  sfx: true,
+  plainFont: false,
+  largeText: false,
+  highContrast: false,
+  reduceMotion: false,
+  platform: 'youtube', // YouTube es la principal (§8.3)
+}
 
 function load(): Persisted {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return DEFAULTS
     const data = JSON.parse(raw) as Partial<Persisted>
+    const bool = (k: keyof Persisted) => (typeof data[k] === 'boolean' ? (data[k] as boolean) : (DEFAULTS[k] as boolean))
     return {
       consoleColor: data.consoleColor && data.consoleColor in CONSOLE_COLORS ? data.consoleColor : DEFAULTS.consoleColor,
-      sfx: typeof data.sfx === 'boolean' ? data.sfx : DEFAULTS.sfx,
+      sfx: bool('sfx'),
+      plainFont: bool('plainFont'),
+      largeText: bool('largeText'),
+      highContrast: bool('highContrast'),
+      reduceMotion: bool('reduceMotion'),
+      platform: data.platform === 'spotify' ? 'spotify' : 'youtube',
     }
   } catch {
     return DEFAULTS
   }
 }
 
-function save(p: Persisted) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p))
-  } catch {
-    /* sin almacenamiento: los ajustes duran solo esta visita */
-  }
-}
-
 interface SettingsState extends Persisted {
+  set: <K extends keyof Persisted>(key: K, value: Persisted[K]) => void
   setConsoleColor: (c: ConsoleColor) => void
-  setSfx: (on: boolean) => void
 }
 
-/**
- * Ajustes del usuario que se recuerdan entre visitas. La app AJUSTES (fase 4)
- * añadirá aquí el resto: texto sin píxeles, tamaño, contraste, movimiento.
- */
 export const useSettingsStore = create<SettingsState>((set, get) => ({
   ...load(),
-  setConsoleColor: (consoleColor) => {
-    set({ consoleColor })
-    save({ consoleColor, sfx: get().sfx })
+  set: (key, value) => {
+    set({ [key]: value } as Partial<Persisted>)
+    const { set: _s, setConsoleColor: _c, ...persisted } = get()
+    try {
+      localStorage.setItem(KEY, JSON.stringify(persisted))
+    } catch {
+      /* sin almacenamiento: los ajustes duran solo esta visita */
+    }
   },
-  setSfx: (sfx) => {
-    set({ sfx })
-    save({ consoleColor: get().consoleColor, sfx })
-  },
+  setConsoleColor: (c) => get().set('consoleColor', c),
 }))

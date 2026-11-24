@@ -42,7 +42,8 @@ export const SCREEN_CENTERS = screenCenters()
  */
 const mid = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5)
 export const CONSOLE_POSES = {
-  desktop: { position: new THREE.Vector3(mid.x, mid.y + 0.36, mid.z + 0.68), target: mid.clone().add(new THREE.Vector3(0, 0.02, 0)) },
+  // Elevación ~55°: bisectriz entre las normales de las dos pantallas, así ambas se leen igual de bien.
+  desktop: { position: new THREE.Vector3(mid.x, mid.y + 0.59, mid.z + 0.41), target: mid.clone().add(new THREE.Vector3(0, 0.0, 0)) },
   // Más cenital: la mitad inferior se ve "de pie" y las dos pantallas quedan una sobre otra.
   mobile: { position: new THREE.Vector3(mid.x, mid.y + 0.6, mid.z + 0.5), target: mid.clone().add(new THREE.Vector3(0, -0.01, 0.01)) },
 }

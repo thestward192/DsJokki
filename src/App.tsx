@@ -2,6 +2,7 @@ import { useDeviceWatchers } from './hooks/useDeviceWatchers'
 import { Experience } from './scene/Experience'
 import { DebugPanel } from './ui/DebugPanel'
 import { ConsoleCloseButton } from './ui/ConsoleCloseButton'
+import { MobileConsole } from './ui/MobileConsole'
 import { useConsoleControls } from './console/useConsoleControls'
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
   return (
     <>
       <Experience />
+      <MobileConsole />
       <ConsoleCloseButton />
       <DebugPanel />
     </>

@@ -1,15 +1,15 @@
 import { useEffect } from 'react'
 import { sfx } from '../audio/sfx'
 import { acceptsInput, useConsoleStore } from '../store/useConsoleStore'
+import { useOsStore } from '../store/useOsStore'
 import { consoleInput, KEY_MAP } from './input'
 
 /**
- * Teclado de la consola (DESIGN §6.5) y comportamiento mínimo de la fase 3:
- * - Cualquier botón suena y anima su pieza 3D (lo hace el propio botón).
- * - B / Escape cierra la consola. En la fase 4 JOKKI OS tomará el control
- *   y B solo cerrará desde el menú principal.
- * Las teclas solo se capturan con la consola activa: así Tab sigue sirviendo
- * para navegar la página cuando está cerrada.
+ * Entradas de la consola (DESIGN §6.5):
+ * - Teclado → bus de botones (solo con la consola activa: así Tab sigue
+ *   sirviendo para navegar la página cuando está cerrada).
+ * - Bus → clic mecánico + JOKKI OS, que decide qué hace cada botón
+ *   (B solo cierra la consola desde el menú principal).
  */
 export function useConsoleControls() {
   useEffect(() => {
@@ -17,9 +17,11 @@ export function useConsoleControls() {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
       const button = KEY_MAP[e.key]
       if (!button || !acceptsInput(useConsoleStore.getState().state)) return
-      // No robar teclas a campos de texto u otros controles enfocados
+      // No robar teclas a campos de texto ni al botón con foco (Enter/Espacio lo activan)
       const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(t.tagName))) {
+        if (e.key !== 'Escape' && !e.key.startsWith('Arrow')) return
+      }
       e.preventDefault()
       consoleInput.press(button)
     }
@@ -31,7 +33,16 @@ export function useConsoleControls() {
     () =>
       consoleInput.subscribe((b) => {
         sfx.button()
-        if (b === 'B') useConsoleStore.getState().close()
+        useOsStore.getState().input(b)
+      }),
+    [],
+  )
+
+  // Al encender la consola, JOKKI OS arranca (aviso o directamente al inicio)
+  useEffect(
+    () =>
+      useConsoleStore.subscribe((s, prev) => {
+        if (s.state === 'on' && prev.state !== 'on') useOsStore.getState().boot()
       }),
     [],
   )

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAppStore, type Quality } from '../store/useAppStore'
+import { useConsoleStore } from '../store/useConsoleStore'
 import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from '../store/useSettingsStore'
 
 const LEVELS: Quality[] = ['alta', 'media', 'baja']
@@ -18,6 +19,7 @@ export function DebugPanel() {
   const forceQuality = useAppStore((s) => s.forceQuality)
   const consoleColor = useSettingsStore((s) => s.consoleColor)
   const setConsoleColor = useSettingsStore((s) => s.setConsoleColor)
+  const consoleOn = useConsoleStore((s) => s.state === 'on')
   const [fps, setFps] = useState(0)
 
   useEffect(() => {
@@ -38,7 +40,8 @@ export function DebugPanel() {
     return () => cancelAnimationFrame(raf)
   }, [visible])
 
-  if (!visible) return null
+  // En celular no tapa los botones táctiles de la consola abierta
+  if (!visible || (isMobile && consoleOn)) return null
 
   return (
     <div className="debug-panel" role="region" aria-label="Depuración">

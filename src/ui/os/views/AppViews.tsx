@@ -1,0 +1,256 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { copy } from '../../../data/copy'
+import { products, socials } from '../../../data/links'
+import { album, isAvailable as isAvailableUrl, songs } from '../../../data/songs'
+import { useAppStore } from '../../../store/useAppStore'
+import { currentQualityOption, SETTINGS_ROWS, useOsStore, type AppId, type SettingsRow } from '../../../store/useOsStore'
+import { CONSOLE_COLORS, useSettingsStore } from '../../../store/useSettingsStore'
+import { PixelIcon } from '../PixelIcon'
+
+/** Cabecera de cada app: pestaña con el título + pista de volver. */
+function AppHeader({ title, jp }: { title: string; jp?: string }) {
+  return (
+    <header className="os-header">
+      <span className="os-tab">{jp ?? title}</span>
+      <span className="os-header__back">{copy.common.back}</span>
+    </header>
+  )
+}
+
+/**
+ * Lista tipo "inventario" con cursor ▶ parpadeante y fila elegida en
+ * naranja (DESIGN §6.4). Hace scroll para que la fila elegida se vea.
+ */
+function MenuList({ items, label }: { items: ReactNode[]; label: string }) {
+  const index = useOsStore((s) => s.index)
+  const pointerSelect = useOsStore((s) => s.pointerSelect)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  useEffect(() => {
+    const el = listRef.current?.children[index] as HTMLElement | undefined
+    el?.scrollIntoView({ block: 'nearest' })
+  }, [index])
+
+  return (
+    <ul ref={listRef} className="os-list" role="listbox" aria-label={label}>
+      {items.map((item, i) => (
+        <li key={i} role="option" aria-selected={i === index}>
+          <button className={`os-row${i === index ? ' is-selected' : ''}`} onClick={() => pointerSelect(i)}>
+            <span className="os-cursor" aria-hidden="true">
+              {i === index ? <span className="os-blink">▶</span> : ' '}
+            </span>
+            {item}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function ListaView() {
+  return (
+    <>
+      <AppHeader title={copy.apps.lista.label} jp={copy.lista.tab} />
+      <MenuList
+        label="Canciones"
+        items={songs.map((s) => (
+          <>
+            <span className="os-row__num">{pad(s.n)}</span>
+            <span className="os-row__note" aria-hidden="true">♪</span>
+            <span className="os-row__title">{s.title}</span>
+          </>
+        ))}
+      />
+    </>
+  )
+}
+
+function DiscoView() {
+  const pointerSelect = useOsStore((s) => s.pointerSelect)
+  return (
+    <>
+      <AppHeader title={copy.disco.title} />
+      <div className="os-center">
+        <p className="os-big">{album.title}</p>
+        <p className="os-dim">
+          {album.artist} · {copy.disco.tracks}
+        </p>
+        <button className="os-row is-selected os-cta" onClick={() => pointerSelect(0)}>
+          {copy.disco.playAll}
+        </button>
+      </div>
+    </>
+  )
+}
+
+function DiarioView() {
+  return (
+    <>
+      <AppHeader title={copy.diario.title} />
+      <MenuList label="Páginas del diario" items={songs.map((s) => <span className="os-row__title">{`Día ${s.n} · ${s.title}`}</span>)} />
+      <footer className="os-footer">{copy.diario.nav}</footer>
+    </>
+  )
+}
+
+function TiendaView() {
+  return (
+    <>
+      <AppHeader title={copy.tienda.title} />
+      <MenuList
+        label="Productos"
+        items={products.map((p) => (
+          <>
+            <span className="os-swatch" style={{ background: p.color }} aria-hidden="true" />
+            <span className="os-row__title">{p.name}</span>
+          </>
+        ))}
+      />
+      <footer className="os-footer">{copy.tienda.cta}</footer>
+    </>
+  )
+}
+
+function JokkiView() {
+  return (
+    <>
+      <AppHeader title={copy.jokki.name} />
+      <div className="os-profile">
+        <ul className="os-stats">
+          {copy.jokki.stats.map((s) => (
+            <li key={s.label}>
+              <span className="os-stats__label">{s.label}</span>
+              <span className="os-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.value} aria-label={s.label}>
+                <span className="os-bar__fill" style={{ width: `${s.value}%` }} />
+              </span>
+              <span className="os-stats__value">{s.value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+function FotosView() {
+  const index = useOsStore((s) => s.index)
+  const pointerSelect = useOsStore((s) => s.pointerSelect)
+  return (
+    <>
+      <AppHeader title={copy.fotos.title} />
+      <div className="os-thumbs" role="listbox" aria-label="Fotos">
+        {copy.fotos.captions.map((c, i) => (
+          <button key={c} role="option" aria-selected={i === index} className={`os-thumb${i === index ? ' is-selected' : ''}`} onClick={() => pointerSelect(i)}>
+            <span className="sr-only">{c}</span>
+            <PixelIcon name="fotos" size={22} />
+          </button>
+        ))}
+      </div>
+      <p className="os-center os-dim">{copy.fotos.captions[index]}</p>
+      <footer className="os-footer">{copy.fotos.nav}</footer>
+    </>
+  )
+}
+
+function RedesView() {
+  return (
+    <>
+      <AppHeader title={copy.redes.title} />
+      <MenuList
+        label="Redes"
+        items={socials.map((s) => (
+          <>
+            <span className="os-row__title">{s.label}</span>
+            <span className="os-row__meta">{isAvailableUrl(s.url) ? s.handle : copy.common.soon}</span>
+          </>
+        ))}
+      />
+    </>
+  )
+}
+
+function settingValue(row: SettingsRow): string {
+  const s = useSettingsStore.getState()
+  const yes = (v: boolean) => (v ? copy.ajustes.on : copy.ajustes.off)
+  switch (row) {
+    case 'color':
+      return CONSOLE_COLORS[s.consoleColor].label
+    case 'sfx':
+      return yes(s.sfx)
+    case 'plainFont':
+      return yes(s.plainFont)
+    case 'largeText':
+      return yes(s.largeText)
+    case 'contrast':
+      return yes(s.highContrast)
+    case 'reduceMotion':
+      return yes(s.reduceMotion)
+    case 'quality':
+      return currentQualityOption().toUpperCase()
+  }
+}
+
+const SETTING_LABELS: Record<SettingsRow, string> = {
+  color: copy.ajustes.color,
+  sfx: copy.ajustes.sfx,
+  plainFont: copy.ajustes.plainFont,
+  largeText: copy.ajustes.largeText,
+  contrast: copy.ajustes.contrast,
+  reduceMotion: copy.ajustes.reduceMotion,
+  quality: copy.ajustes.quality,
+}
+
+function AjustesView() {
+  // Re-render cuando cambie cualquier ajuste o la calidad
+  useSettingsStore()
+  useAppStore((s) => s.quality + String(s.qualityForced))
+  return (
+    <>
+      <AppHeader title={copy.ajustes.title} />
+      <MenuList
+        label="Ajustes"
+        items={SETTINGS_ROWS.map((row) => (
+          <>
+            <span className="os-row__title">{SETTING_LABELS[row]}</span>
+            <span className="os-row__meta">◀ {settingValue(row)} ▶</span>
+          </>
+        ))}
+      />
+      <footer className="os-footer">{copy.ajustes.hint}</footer>
+    </>
+  )
+}
+
+export function AppView({ view }: { view: AppId }) {
+  switch (view) {
+    case 'lista':
+      return <ListaView />
+    case 'disco':
+      return <DiscoView />
+    case 'diario':
+      return <DiarioView />
+    case 'tienda':
+      return <TiendaView />
+    case 'jokki':
+      return <JokkiView />
+    case 'fotos':
+      return <FotosView />
+    case 'redes':
+      return <RedesView />
+    case 'ajustes':
+      return <AjustesView />
+    case 'secreto':
+      // Se desbloquea en la fase 10. Mientras: "Próximamente…" con el gato
+      return (
+        <>
+          <AppHeader title="???" />
+          <div className="os-center">
+            <PixelIcon name="gato" size={48} />
+            <p>{copy.common.soon}</p>
+          </div>
+        </>
+      )
+  }
+}

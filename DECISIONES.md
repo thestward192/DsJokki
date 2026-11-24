@@ -110,3 +110,45 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Sombra falsa** (`scene/BlobShadow.tsx`): plano con degradado radial bajo la consola. Se reutilizará para los objetos de la mesa (fase 7).
 - **Hover** con la consola cerrada: sube 1.2 cm, contorno celeste y cursor de mano.
 - **Ajuste de postprocesado**: el ruido de película se bajó (opacidad 0.12, sin `premultiply`), porque generaba destellos de colores sobre el metal.
+
+---
+
+## Fase 4 — JOKKI OS
+
+- **Datos y textos**:
+  - `src/data/songs.ts`: tal cual la §8.1, más ayudas `isAvailable()` y `songAvailableOn()`.
+  - `src/data/links.ts`: redes, URL de la tienda y los 4 productos del escaparate. Spotify y Twitch, precios y URLs concretas de producto quedan como **PENDIENTE**.
+  - `src/data/copy.ts`: **todos los textos** de la interfaz. El DIARIO y los pies de FOTOS llevan relleno marcado PENDIENTE.
+- **Fuente**: **DotGothic16** (SIL Open Font License) cargada desde Google Fonts con `display=swap`. Cubre japonés, acentos y ñ. No se usa Press Start 2P: le faltan caracteres japoneses y con una sola fuente basta.
+  - *Pendiente de tu decisión*: alojarla en `/public/fonts` para no depender de Google (mejor para privacidad y para trabajar sin conexión). Requiere descargar el archivo `.woff2` (~250 KB).
+- **Arquitectura**:
+  - Toda la lógica está en `useOsStore` (vista actual, cursor, diálogo y acciones). Las vistas solo pintan.
+  - La misma interfaz se monta en dos sitios sin duplicar código:
+    - **Escritorio**: `<Html transform>` de drei sobre cada pantalla 3D (`console/ScreenHtml.tsx`), a 320×240 px CSS escalados al tamaño exacto de la pantalla.
+    - **Celular**: capa 2D a pantalla completa (`ui/MobileConsole.tsx`) con el marco de la consola en el color elegido (orejas incluidas), las dos pantallas una sobre otra y botones táctiles de 44 px o más. Era la alternativa de la §7. Se adelanta aquí porque, en 3D, el texto en celular quedaba a ~8 px, ilegible. La fase 8 la pulirá.
+  - **Truco necesario**: la pantalla inferior gira −89.9° en vez de −90°. Chrome no pinta capas CSS 3D giradas exactamente 90° (estaba en el DOM, pero invisible).
+- **Cámara de la consola en escritorio** subida a ~55° de elevación: es la bisectriz entre las normales de las dos pantallas, así ambas se leen igual. Con el ángulo anterior la inferior quedaba muy aplastada.
+- **Arranque**: el destello y el logo (fase 3) siguen en la textura 3D. Al pasar a `on`, JOKKI OS muestra el aviso con humor y luego el inicio.
+  - Cualquier botón salta el logo; cualquier botón o toque continúa tras el aviso.
+  - El aviso sale **solo la primera vez por visita**; las siguientes aperturas van directas al inicio.
+- **Inicio**: cuadrícula 3×3 con iconos **pixel art originales** dibujados como SVG (`ui/os/PixelIcon.tsx`), no emojis. Debajo, una caja con la descripción de la app elegida, escrita letra a letra. La cruceta se mueve en las 4 direcciones.
+- **Controles** (§6.5):
+  - A = confirmar.
+  - B = volver. En el inicio, B cierra la consola.
+  - START = "¿reproducir el disco completo?".
+  - SELECT = cambia la plataforma preferida (YouTube/Spotify), que se guarda en ajustes y se ve en la barra de la pantalla superior.
+  - Ratón o toque: tocar un elemento lo selecciona y tocarlo otra vez lo confirma (el "tocar dos veces" de la §6.5).
+- **Apps**:
+  - DISCO y LISTA abren el diálogo "¿Elegir plataforma? ▶ YOUTUBE SPOTIFY". Al confirmar, como los IDs están PENDIENTE, sale "Próximamente…". La reproducción real es de la fase 5.
+  - DIARIO y FOTOS: ◀ ▶ (o A) pasan página. La pantalla superior muestra la nota o la foto.
+  - TIENDA: la superior muestra el producto y A abre jokkishop.com en otra pestaña.
+  - JOKKI: ficha con avatar pixel original, nivel y barras de broma.
+  - REDES: A abre la red; si es PENDIENTE, dice "Próximamente…".
+  - ???: bloqueada; al elegirla, diálogo con pista. Se desbloquea en la fase 10.
+- **Pantalla superior**: por defecto, la portada (provisional, dibujada en SVG) "respirando". Varias apps la usan para ampliar lo elegido abajo. Barra inferior con el título del disco y la plataforma. El reproductor y el gato bailando son de la fase 5.
+- **AJUSTES** (§6.6): color de consola, sonidos, texto sin píxeles, texto grande, alto contraste, reducir movimiento y calidad gráfica (AUTO/ALTA/MEDIA/BAJA). Se cambian con ◀ ▶ o A, se aplican al momento y se guardan en `localStorage` (con try/catch).
+  - "Reducir movimiento" se suma a `prefers-reduced-motion`: cualquiera de los dos desactiva animaciones de cámara, parpadeos, luciérnagas, respiración de la portada y efecto máquina de escribir.
+  - La calidad es el mismo ajuste que usa el panel de depuración (un solo origen de verdad).
+- **Efectos**: "bip" al mover el cursor, doble tono al confirmar, fundido desde negro entre pantallas y scanlines con viñeta encima. Además, clic mecánico en cada botón 3D.
+- **Accesibilidad**: todo se usa con teclado. Las filas son `<button>` reales con roles de lista o menú, los diálogos tienen `aria-live` y el texto animado tiene una copia completa para lectores de pantalla. Con el foco en un botón HTML, Enter y Espacio activan ese botón, sin disparar además el botón de la consola.
+- **Panel de depuración**: se oculta en celular mientras la consola está abierta, para no tapar los botones táctiles.

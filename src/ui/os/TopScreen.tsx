@@ -1,0 +1,130 @@
+import { copy } from '../../data/copy'
+import { products, socials } from '../../data/links'
+import { album, isAvailable, songs } from '../../data/songs'
+import { useOsStore } from '../../store/useOsStore'
+import { CONSOLE_COLORS, useSettingsStore } from '../../store/useSettingsStore'
+import { AlbumArt } from './AlbumArt'
+import { PixelIcon } from './PixelIcon'
+import { ScreenFrame } from './ScreenFrame'
+
+/**
+ * Pantalla superior (DESIGN §6.3). Por defecto, la portada "respirando".
+ * Algunas apps la usan para ampliar lo elegido abajo, como en las consolas
+ * de dos pantallas. En la fase 5 aquí va el reproductor.
+ */
+export function TopScreen() {
+  const view = useOsStore((s) => s.view)
+  const index = useOsStore((s) => s.index)
+  const platform = useSettingsStore((s) => s.platform)
+  const consoleColor = useSettingsStore((s) => s.consoleColor)
+
+  let content
+  switch (view) {
+    case 'lista': {
+      const song = songs[index]
+      const yt = isAvailable(song.youtubeId)
+      const sp = isAvailable(song.spotifyUri)
+      content = (
+        <div className="os-top-detail">
+          <AlbumArt className="os-cover--small" />
+          <div>
+            <p className="os-dim">PISTA {String(song.n).padStart(2, '0')}</p>
+            <p className="os-big">{song.title}</p>
+            <p className="os-dim">YouTube: {yt ? 'OK' : copy.common.soon}</p>
+            <p className="os-dim">Spotify: {sp ? 'OK' : copy.common.soon}</p>
+          </div>
+        </div>
+      )
+      break
+    }
+    case 'diario':
+      content = (
+        <article className="os-note">
+          <p className="os-dim">
+            {String(index + 1).padStart(2, '0')} / {songs.length} · {songs[index].title}
+          </p>
+          <p>{copy.diario.notes[index]}</p>
+        </article>
+      )
+      break
+    case 'tienda': {
+      const p = products[index]
+      content = (
+        <div className="os-top-detail">
+          <div className="os-product" style={{ background: p.color }}>
+            <PixelIcon name="tienda" size={56} />
+          </div>
+          <div>
+            <p className="os-big">{p.name}</p>
+            <p className="os-dim">
+              {copy.tienda.price}: {isAvailable(p.price) ? p.price : copy.common.soon}
+            </p>
+          </div>
+        </div>
+      )
+      break
+    }
+    case 'jokki':
+      content = (
+        <div className="os-top-detail">
+          <div className="os-avatar">
+            <PixelIcon name="avatar" size={72} title="Avatar de Jokki" />
+          </div>
+          <div>
+            <p className="os-big">
+              {copy.jokki.name} <span className="os-dim">{copy.jokki.nameJp}</span>
+            </p>
+            <p>{copy.jokki.level}</p>
+            <p className="os-dim">{copy.jokki.class}</p>
+          </div>
+        </div>
+      )
+      break
+    case 'fotos':
+      content = (
+        <figure className="os-photo">
+          <div className="os-photo__img">
+            <PixelIcon name="fotos" size={64} />
+          </div>
+          <figcaption>{copy.fotos.captions[index]}</figcaption>
+        </figure>
+      )
+      break
+    case 'redes':
+      content = (
+        <div className="os-center">
+          <PixelIcon name="redes" size={56} />
+          <p className="os-big">{socials[index].label}</p>
+          <p className="os-dim">{isAvailable(socials[index].url) ? socials[index].handle : copy.common.soon}</p>
+        </div>
+      )
+      break
+    case 'ajustes':
+      content = (
+        <div className="os-center">
+          <span className="os-color-chip" style={{ background: CONSOLE_COLORS[consoleColor].color }} aria-hidden="true" />
+          <p className="os-big">JOKKI POCKET</p>
+          <p className="os-dim">{CONSOLE_COLORS[consoleColor].label}</p>
+        </div>
+      )
+      break
+    default:
+      content = (
+        <div className="os-top-cover">
+          <AlbumArt className="os-breathe" />
+        </div>
+      )
+  }
+
+  return (
+    <ScreenFrame label="Pantalla superior">
+      <div className="os-top">
+        {content}
+        <footer className="os-top-bar">
+          <span className="os-top-bar__title">{album.title}</span>
+          <span className="os-top-bar__platform">{platform === 'youtube' ? copy.common.youtube : copy.common.spotify}</span>
+        </footer>
+      </div>
+    </ScreenFrame>
+  )
+}

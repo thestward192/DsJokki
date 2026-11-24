@@ -1,0 +1,108 @@
+// Todos los textos de la interfaz en un solo sitio (DESIGN §6.6).
+// Tono: cercano y con humor, como Jokki en sus streams. Nada corporativo.
+// Lo marcado como PENDIENTE es relleno hasta que llegue CONTENT.md.
+
+export const copy = {
+  boot: {
+    warningTitle: '⚠ AVISO',
+    warning:
+      'Este disco puede provocar ganas incontrolables de comprar un billete a Japón. Jokki no se hace responsable.',
+    continue: 'Toca la pantalla para continuar',
+  },
+
+  apps: {
+    disco: { label: 'DISCO', hint: 'Escucha el disco completo de principio a fin.' },
+    lista: { label: 'LISTA', hint: 'Las 7 canciones. Elige una y dale caña.' },
+    diario: { label: 'DIARIO', hint: 'Notas del viaje. Una por canción.' },
+    tienda: { label: 'TIENDA', hint: 'Vinilo, camiseta, stickers… lo bueno.' },
+    jokki: { label: 'JOKKI', hint: 'Ficha de personaje. Stats 100% reales.' },
+    ajustes: { label: 'AJUSTE', hint: 'Color de la consola, sonido, texto y más.' },
+    secreto: { label: '???', hint: '¿Qué será esto? Está cerrado con candado…' },
+    fotos: { label: 'FOTOS', hint: 'Fotos de conciertos y del viaje.' },
+    redes: { label: 'REDES', hint: 'Sígueme o te sigo yo. Bueno, no.' },
+  },
+
+  common: {
+    back: 'B: VOLVER',
+    soon: 'Próximamente…',
+    soonLong: '¡Aún no está! Próximamente…',
+    platformQuestion: '¿Elegir plataforma?',
+    youtube: 'YOUTUBE',
+    spotify: 'SPOTIFY',
+    platformChanged: (p: string) => `Plataforma: ${p}. Cambia con SELECT.`,
+    locked: 'Está cerrado con candado. Dicen que hay una combinación…',
+    opening: (where: string) => `Abriendo ${where}…`,
+  },
+
+  disco: {
+    title: 'DISCO COMPLETO',
+    playAll: '▶ REPRODUCIR TODO',
+    question: '¿Reproducir el disco completo?',
+    tracks: '7 canciones',
+  },
+
+  lista: {
+    tab: '日本に行きたかっただけ',
+    playing: (title: string) => `¡Reproduciendo ${title}!`,
+  },
+
+  diario: {
+    title: 'DIARIO DE VIAJE',
+    nav: '◀ ▶ CAMBIAR PÁGINA',
+    // PENDIENTE: textos reales del cliente (CONTENT.md)
+    notes: [
+      'Día 1. PENDIENTE. Aquí irá una nota escrita como si Jokki estuviera en el aeropuerto.',
+      'Día 2. PENDIENTE. Llueve. Mucho. Perfecto para estar de bajón.',
+      'Día 3. PENDIENTE. Neón por todas partes. Pienso en alguien.',
+      'Día 4. PENDIENTE. Nada me suele gustar… pero esto sí.',
+      'Día 5. PENDIENTE. Niebla en la ciudad y en la cabeza.',
+      'Día 6. PENDIENTE. Amanece. ¿Y si no hubiera venido?',
+      'Día 7. PENDIENTE. Último día. Sigo de bajón, pero bonito.',
+    ],
+  },
+
+  tienda: {
+    title: 'TIENDA',
+    cta: 'A: VER EN LA TIENDA',
+    price: 'Precio',
+  },
+
+  jokki: {
+    name: 'JOKKI',
+    nameJp: 'ジョツキ',
+    level: 'NV. 99',
+    class: 'Clase: Músico / Streamer',
+    stats: [
+      { label: 'Ganas de ir a Japón', value: 100 },
+      { label: 'Bajón', value: 87 },
+      { label: 'Ramen comido', value: 95 },
+      { label: 'Puntualidad', value: 12 },
+      { label: 'Carisma en stream', value: 90 },
+    ],
+  },
+
+  fotos: {
+    title: 'FOTOS',
+    nav: '◀ ▶ PASAR',
+    // PENDIENTE: fotos reales del cliente
+    captions: ['Concierto · PENDIENTE', 'Tokio de noche · PENDIENTE', 'Backstage · PENDIENTE', 'Viaje · PENDIENTE'],
+  },
+
+  redes: {
+    title: 'REDES',
+  },
+
+  ajustes: {
+    title: 'AJUSTES',
+    color: 'Color consola',
+    sfx: 'Sonidos',
+    plainFont: 'Texto sin píxeles',
+    largeText: 'Texto grande',
+    contrast: 'Alto contraste',
+    reduceMotion: 'Reducir movimiento',
+    quality: 'Calidad gráfica',
+    on: 'SÍ',
+    off: 'NO',
+    hint: '◀ ▶ o A para cambiar',
+  },
+}

@@ -13,6 +13,9 @@ import { CONSOLE_COLORS, useSettingsStore } from '../store/useSettingsStore'
 import { DPad, FaceButtons, SmallButtons } from './ConsoleButtons'
 import { BOTTOM_SCREEN_Z, POCKET } from './dims'
 import { Screen } from './Screen'
+import { ScreenHtml } from './ScreenHtml'
+import { BottomScreen } from '../ui/os/BottomScreen'
+import { TopScreen } from '../ui/os/TopScreen'
 import { makeBrushedTexture, makeGrilleTexture, makeLabelTexture, makeLidDecalTexture, type ScreenFrame } from './textures'
 
 /** Duraciones de la secuencia (DESIGN §6.2). */
@@ -36,6 +39,7 @@ export function PocketConsole() {
   const open = useConsoleStore((s) => s.open)
   const setState = useConsoleStore((s) => s.setState)
   const reducedMotion = useAppStore((s) => s.reducedMotion)
+  const isMobile = useAppStore((s) => s.isMobile)
   const consoleColor = useSettingsStore((s) => s.consoleColor)
 
   const root = useRef<THREE.Group>(null)
@@ -45,6 +49,9 @@ export function PocketConsole() {
   const [frame, setFrame] = useState<ScreenFrame>('off')
 
   const closed = state === 'closed'
+  // HTML de JOKKI OS sobre las pantallas: solo encendida y en escritorio
+  // (en celular se usa la capa 2D a pantalla completa, ver MobileConsole).
+  const showHtml = state === 'on' && !isMobile
   useCursor(hovered && closed)
 
   // Materiales y texturas (se crean una vez)
@@ -135,6 +142,11 @@ export function PocketConsole() {
       <group position={[0, baseT, 0]}>
         <group position={[0, 0, BOTTOM_SCREEN_Z]}>
           <Screen which="bottom" frame={frame} />
+          {showHtml && (
+            <ScreenHtml>
+              <BottomScreen />
+            </ScreenHtml>
+          )}
         </group>
         <DPad position={[-0.118, 0, -0.01]} />
         <FaceButtons position={[0.118, 0, -0.014]} />
@@ -173,6 +185,11 @@ export function PocketConsole() {
           {/* rotation-x π: mira hacia -y y el "arriba" de la imagen queda hacia las orejas */}
           <group position={[0, GAP - 0.0002, 0]} rotation-x={Math.PI}>
             <Screen which="top" frame={frame} />
+            {showHtml && (
+              <ScreenHtml>
+                <TopScreen />
+              </ScreenHtml>
+            )}
             {[-1, 1].map((s) => (
               <mesh key={s} position={[s * 0.118, 0.0006, 0]} rotation-x={-Math.PI / 2}>
                 <planeGeometry args={[0.03, 0.045]} />
