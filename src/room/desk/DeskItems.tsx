@@ -1,6 +1,6 @@
 import { POCKET } from '../../console/dims'
 import { DESK } from '../dims'
-import { Cable, Charger, Headphones, PencilMug, PostIts } from './Decor'
+import { Cable, Charger, Headphones, HEADPHONES_JACK, HEADPHONES_ROT, JackPlug, PencilMug, PostIts } from './Decor'
 import { Gashapon } from './Gashapon'
 import { PlaneTicket } from './PlaneTicket'
 import { Plush } from './Plush'
@@ -33,23 +33,34 @@ const P = {
   gashapon: [0.4, Y, 0.28] as V3,
 }
 
-export function DeskItems() {
-  const c = POCKET.position
-  // Cable de los auriculares hasta el lateral derecho de la consola
-  const headphoneCable: V3[] = [
-    [P.headphones[0] - 0.09, Y + 0.012, P.headphones[2] - 0.03],
-    [0.34, Y + 0.004, 0.12],
-    [0.27, Y + 0.003, 0.06],
-    [c.x + POCKET.width / 2 + 0.004, Y + 0.012, c.z + 0.02],
-  ]
-  // Cable del cargador que se pierde por detrás de la mesa
-  const chargerCable: V3[] = [
-    [P.charger[0], Y + 0.012, P.charger[2] + 0.02],
-    [0.12, Y + 0.003, -0.38],
-    [0.05, Y + 0.003, -0.55],
-    [0.0, Y - 0.05, -0.68],
-  ]
+// Cables (constantes de módulo: la geometría no se rehace en cada render)
+const c = POCKET.position
+// Cable de los auriculares: sale de la copa izquierda, se apoya en la mesa
+// con una curva suave y entra en el lateral derecho de la consola con un jack.
+const r = 0.0035
+const cos = Math.cos(HEADPHONES_ROT)
+const sin = Math.sin(HEADPHONES_ROT)
+const [jx, jy, jz] = HEADPHONES_JACK
+const out: V3 = [P.headphones[0] + jx * cos + jz * sin, Y + jy, P.headphones[2] - jx * sin + jz * cos]
+const plugAt: V3 = [c.x + POCKET.width / 2, Y + POCKET.baseT * 0.5, c.z + 0.06]
+const headphoneCable: V3[] = [
+  out,
+  [out[0] - 0.012, Y + r, out[2] + 0.025],
+  [0.33, Y + r, 0.17],
+  [0.27, Y + r, 0.2],
+  [0.235, Y + r, 0.16],
+  [plugAt[0] + 0.03, plugAt[1], plugAt[2]],
+]
+// Cable del cargador que se pierde por detrás de la mesa
+const chargerCable: V3[] = [
+  [P.charger[0], Y + 0.012, P.charger[2] + 0.02],
+  [0.12, Y + 0.003, -0.38],
+  [0.05, Y + 0.003, -0.55],
+  [0.0, Y - 0.05, -0.68],
+]
 
+
+export function DeskItems() {
   return (
     <group>
       <group position={P.mug}>
@@ -74,7 +85,8 @@ export function DeskItems() {
       <group position={P.headphones}>
         <Headphones />
       </group>
-      <Cable points={headphoneCable} />
+      <Cable points={headphoneCable} radius={r} />
+      <JackPlug position={plugAt} />
       <group position={P.plush}>
         <Plush />
       </group>

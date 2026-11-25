@@ -355,3 +355,14 @@ Cambios de esta parte:
   - Más interlineado, filas de lista de 24 px y más aire en los diálogos, el perfil y la nota del diario.
 - **Cabecera de las apps**: barra fija arriba con la pestaña del título y un botón **(B) VOLVER** (icono de botón dibujado), tocable en celular. Tapa la fila de faroles del fondo, que solo se ve en el inicio.
 - **Lluvia**: el ambiente de lluvia baja a ~40 % del volumen anterior (`0.005 + lluvia × 0.02`).
+
+## Ronda de mejoras — Parte 2: auriculares y micrófono
+
+- **Auriculares rehechos** (`desk/Decor.tsx`): apoyados como en una mesa real. Las dos copas descansan de lado y la diadema hace un arco por encima, con almohadilla, horquillas, tapas naranjas por fuera y almohadillas por dentro.
+- **Cable de los auriculares**:
+  - Curva centrípeta, sin dobleces raros, y extremos cerrados con una esfera. Antes el tubo se veía hueco y cortado.
+  - Sale de la copa izquierda con una funda, se apoya en la mesa haciendo una curva y entra en el lateral derecho de la consola con una **clavija jack** naranja (`JackPlug`).
+  - Los puntos son constantes del módulo, así que la geometría no se rehace en cada render. El cable del cargador también usa el cable nuevo.
+- **Micrófono de streamer** (`StreamerSetup.tsx`): ahora es un brazo articulado (pinza, poste, doble barra con muelle naranja y articulaciones) en la esquina trasera izquierda. El micro de condensador cuelga con araña, rejilla y un LED rosa de "en directo".
+  - Va a la **izquierda** del monitor. La cámara ve ese rincón desde la derecha, así que lo que está delante se desplaza a la izquierda en pantalla y ya no tapa el monitor.
+- **Herramienta de desarrollo**: solo con `npm run dev`, `window.__devCam = { pos: [x,y,z], target: [x,y,z] }` fija la cámara para revisar objetos de cerca. `window.__devCam = undefined` la devuelve a su sitio. No existe en la versión publicada.

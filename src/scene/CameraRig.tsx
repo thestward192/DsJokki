@@ -82,6 +82,13 @@ export function CameraRig() {
 
   const zero = useRef(new THREE.Vector2())
   useFrame((_, delta) => {
+    // Solo en desarrollo: window.__devCam = { pos: [x,y,z], target: [x,y,z] } fija la cámara para revisar objetos de cerca
+    const dev = import.meta.env.DEV ? (window as unknown as { __devCam?: { pos: number[]; target: number[] } }).__devCam : undefined
+    if (dev) {
+      camera.position.set(dev.pos[0], dev.pos[1], dev.pos[2])
+      camera.lookAt(dev.target[0], dev.target[1], dev.target[2])
+      return
+    }
     const p = reducedMotion || focused ? zero.current : isMobile ? gyro.current : pointer.current
     // Desplazamiento de parallax suavizado (independiente de la animación GSAP)
     easing.damp3(offPos.current, [p.x * MAX_POS, p.y * MAX_POS * 0.6, 0], 0.35, delta)

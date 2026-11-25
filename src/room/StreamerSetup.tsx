@@ -7,6 +7,7 @@ import { useRoomStore } from '../store/useRoomStore'
 import { HoverOutline, Interactive } from './desk/Interactive'
 import { makeCanvasTexture } from '../scene/canvasTexture'
 import { Outlined } from '../scene/Outlined'
+import { Segment } from '../scene/Segment'
 import { ToonMaterial } from '../scene/ToonMaterial'
 
 /**
@@ -83,23 +84,79 @@ export function StreamerSetup({ position = [-2.3, 0, -1.45] as [number, number, 
         </mesh>
       </group>
 
-      {/* Micrófono con brazo */}
-      <group position={[0.4, 0.72, -0.2]}>
-        <mesh position={[0, 0.25, 0]}>
-          <cylinderGeometry args={[0.01, 0.01, 0.5, 6]} />
+      {/* Micrófono con brazo articulado: pinza en la esquina trasera izquierda y
+          el micro colgando a la IZQUIERDA del monitor. La cámara ve el rincón
+          desde la derecha, así que lo que está delante se desplaza a la
+          izquierda en pantalla y nunca tapa el monitor. */}
+      <MicArm />
+      </Interactive>
+    </group>
+  )
+}
+
+type V3 = [number, number, number]
+const ARM = '#2b2b3d'
+// Puntos del brazo (coordenadas de la mesita; la tabla está en y = 0.72)
+const CLAMP: V3 = [-0.47, 0.72, -0.22]
+const POST_TOP: V3 = [-0.47, 0.84, -0.22]
+const ELBOW: V3 = [-0.5, 1.16, -0.1]
+const HEAD: V3 = [-0.54, 1.1, 0.1]
+
+/** Brazo de micrófono de streamer con micro de condensador y araña. */
+function MicArm() {
+  return (
+    <group>
+      {/* Pinza al borde de la mesa */}
+      <mesh position={[CLAMP[0], CLAMP[1] + 0.02, CLAMP[2]]}>
+        <boxGeometry args={[0.05, 0.04, 0.06]} />
+        <ToonMaterial color={ARM} />
+      </mesh>
+      <mesh position={[CLAMP[0], CLAMP[1] - 0.04, CLAMP[2]]}>
+        <boxGeometry args={[0.05, 0.02, 0.06]} />
+        <ToonMaterial color={ARM} />
+      </mesh>
+      <Segment from={POST_TOP} to={[CLAMP[0], CLAMP[1] + 0.04, CLAMP[2]]} radius={0.012} color={ARM} />
+      {/* Dos tramos del brazo (doble barra) con muelle */}
+      {[-0.012, 0.012].map((dx) => (
+        <group key={dx}>
+          <Segment from={[POST_TOP[0] + dx, POST_TOP[1], POST_TOP[2]]} to={[ELBOW[0] + dx, ELBOW[1], ELBOW[2]]} radius={0.006} color={ARM} />
+          <Segment from={[ELBOW[0] + dx, ELBOW[1], ELBOW[2]]} to={[HEAD[0] + dx, HEAD[1], HEAD[2]]} radius={0.006} color={ARM} />
+        </group>
+      ))}
+      <Segment from={[-0.48, 0.92, -0.19]} to={[-0.49, 1.06, -0.14]} radius={0.004} color={palette.orange} />
+      {/* Articulaciones */}
+      {[POST_TOP, ELBOW, HEAD].map((p, i) => (
+        <mesh key={i} position={p} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.018, 0.018, 0.04, 12]} />
           <ToonMaterial color={palette.silverDark} />
         </mesh>
-        <mesh position={[-0.12, 0.48, 0.12]} rotation-x={0.9} rotation-z={0.6}>
-          <cylinderGeometry args={[0.01, 0.01, 0.38, 6]} />
-          <ToonMaterial color={palette.silverDark} />
-        </mesh>
-        <mesh position={[-0.24, 0.42, 0.26]} rotation-x={0.4}>
-          <capsuleGeometry args={[0.035, 0.1, 4, 12]} />
+      ))}
+      {/* Micro colgando de la cabeza del brazo, inclinado hacia delante */}
+      <group position={[HEAD[0], HEAD[1] - 0.1, HEAD[2] + 0.02]} rotation-x={0.25}>
+        <Segment from={[0, 0.1, -0.02]} to={[0, 0.06, 0]} radius={0.004} color={ARM} />
+        {/* Araña (anillos) */}
+        {[0.035, -0.02].map((y) => (
+          <mesh key={y} position={[0, y, 0]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.042, 0.003, 6, 20]} />
+            <ToonMaterial color={palette.silverDark} />
+          </mesh>
+        ))}
+        <mesh>
+          <capsuleGeometry args={[0.032, 0.09, 6, 16]} />
           <ToonMaterial color="#2b2b3d" />
           <Outlined thickness={0.006} />
         </mesh>
+        {/* Rejilla de la cápsula */}
+        <mesh position={[0, 0.05, 0]}>
+          <sphereGeometry args={[0.033, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <ToonMaterial color={palette.silverDark} />
+        </mesh>
+        {/* LED de "en directo" */}
+        <mesh position={[0, -0.01, 0.033]}>
+          <sphereGeometry args={[0.005, 8, 6]} />
+          <meshBasicMaterial color={palette.neonPink} toneMapped={false} />
+        </mesh>
       </group>
-      </Interactive>
     </group>
   )
 }
