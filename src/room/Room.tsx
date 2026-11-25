@@ -11,6 +11,7 @@ import { StreamerSetup } from './StreamerSetup'
 import { Walls } from './Walls'
 import { WallDecor } from './WallDecor'
 import { Window } from './Window'
+import { JapanDecor } from './JapanDecor'
 import { RainGlass } from './RainGlass'
 import { Cat } from './Cat'
 import { DustMotes } from './DustMotes'
@@ -46,6 +47,7 @@ export function Room() {
       <ClothesRack />
       <Sofa />
       <StreamerSetup />
+      <JapanDecor />
     </group>
   )
 }

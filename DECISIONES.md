@@ -403,3 +403,17 @@ Cambios de esta parte:
     - Sudadera: costuras de las mangas, puños y bajo de canalé, bolsillo canguro, cordones y "JOKKI / 日本へ".
   - Las dos llevan sombra de tela y arrugas en el estampado.
   - Perchas con gancho y brazos, capucha por detrás y perchero con bases y remates.
+
+## Ronda de mejoras — Parte 6: más Japón y más Jokki en la habitación
+
+Nuevo componente `room/JapanDecor.tsx` (procedural y original; un subcomponente por objeto para cambiarlo por .glb):
+- **Farolillos de papel (chōchin)** colgados del techo con su cordón:
+  - Uno rojo con 夜 (noche) a la derecha, sobre el perchero.
+  - Uno blanco más pequeño con 音 (sonido, la música de Jokki) sobre el estante.
+  - Brillan cálidos (color > 1, así que el bloom los recoge) y se balancean muy poco.
+- **Campanilla de viento (fūrin)** en el ventanal: campana de cristal con flores pintadas y tira de papel con 涼風 (brisa fresca). Se mece un poco.
+- **Teru-teru-bōzu** en el ventanal: el muñeco de tela que se cuelga para pedir que pare la lluvia. Encaja con la lluvia del sitio.
+- **Guitarra eléctrica naranja** en su soporte, entre la mesita del stream y la mesa (Jokki es músico). Tiene cuerpo con silueta propia (cintura y cuernos, forma genérica), golpeador, pastillas, puente, mástil con trastes, pala con clavijas y cuerdas.
+- **Calendario de cuenta atrás "日本まで ?? DÍAS"** en la pared, entre el estante y el ventanal, con hojas de atrás y anillas. El número es "??" mientras no haya fecha (PENDIENTE del cliente, opcional).
+- Los farolillos miran a la cámara de la habitación. Todo lo que cuelga queda quieto con "reducir movimiento".
+- **Retoques de posición**: el farolillo rojo se movió para no tapar el póster del disco ni los botones de redes, y la guitarra para que no la escondiera la mesa.
