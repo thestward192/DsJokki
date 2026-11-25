@@ -58,8 +58,10 @@ export function DeskLamp({ position = [-0.95, DESK.topY, -0.4] as [number, numbe
         ref={spot}
         position={[0.31, 0.43, 0.1]}
         color={palette.lampWarm}
-        intensity={7}
-        distance={4}
+        // distance 1.45: llega a toda la mesa (hasta el peluche) pero no al suelo (sin sombras, la luz
+        // atravesaba el tablero y se colaba por debajo de la mesa)
+        intensity={7.5}
+        distance={1.45}
         angle={0.85}
         penumbra={0.75}
         decay={1.5}

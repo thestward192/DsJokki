@@ -12,6 +12,8 @@ import { City } from '../city/City'
 import { Room } from '../room/Room'
 import { PocketConsole } from '../console/PocketConsole'
 import { NowPlayingTag } from '../console/NowPlayingTag'
+import { ConsoleHintTag } from '../console/ConsoleHintTag'
+import { ConsoleFillLight } from '../console/ConsoleFillLight'
 import { SceneEnvironment } from './SceneEnvironment'
 import { AmbienceDriver } from './AmbienceDriver'
 
@@ -80,6 +82,8 @@ export function Experience() {
       <Room />
       <PocketConsole />
       <NowPlayingTag />
+      <ConsoleHintTag />
+      <ConsoleFillLight />
       <City />
       <Effects />
     </Canvas>

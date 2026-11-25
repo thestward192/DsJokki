@@ -1,25 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useConsoleStore } from '../store/useConsoleStore'
 import { useBootStore } from '../store/useBootStore'
 
 /**
  * Forma accesible de encender la consola (DESIGN §9.5: todo usable con
- * teclado). La primera vez se ve como pista ("Toca la consola"); después de
- * abrirla una vez queda oculta y solo aparece al llegar con Tab.
+ * teclado). Solo se ve al llegar con Tab: la pista visible es el bocadillo
+ * "¡Tócame!" que flota sobre la consola (ConsoleHintTag).
  * Al cerrar la consola, el foco vuelve aquí.
  */
 export function ConsoleOpener() {
   const state = useConsoleStore((s) => s.state)
   const open = useConsoleStore((s) => s.open)
   const loaded = useBootStore((s) => s.firstFrame)
-  const [used, setUsed] = useState(false)
   const ref = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
   useEffect(() => {
     if (state !== 'closed') {
       wasOpen.current = true
-      setUsed(true)
     } else if (wasOpen.current) {
       wasOpen.current = false
       // Devolver el foco al cerrar (solo si veníamos usando el teclado)
@@ -30,7 +28,7 @@ export function ConsoleOpener() {
   if (state !== 'closed' || !loaded) return null
 
   return (
-    <button ref={ref} className={`console-opener${used ? ' is-quiet' : ''}`} onClick={open}>
+    <button ref={ref} className="console-opener is-quiet" onClick={open}>
       <span className="console-opener__arrow" aria-hidden="true">
         ▶
       </span>{' '}

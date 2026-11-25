@@ -30,7 +30,7 @@ export function JapanDecor() {
       <Chochin position={[-1.62, 2.5, -1.1]} text="音" color="#f3ead8" small />
       <Furin position={[-0.85, WINDOW.top - 0.12, ROOM.backZ + 0.16]} />
       <TeruTeru position={[0.95, WINDOW.top - 0.1, ROOM.backZ + 0.16]} />
-      <Guitar position={[-2.0, 0, -0.62]} />
+      <Guitar position={[-2.8, 0, -0.7]} />
       <CountdownCalendar position={[-1.6, 1.82, ROOM.backZ + 0.012]} />
     </group>
   )

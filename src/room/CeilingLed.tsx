@@ -6,6 +6,7 @@ import { ambience } from '../scene/ambience'
 import { makeCanvasTexture } from '../scene/canvasTexture'
 import { useAppStore } from '../store/useAppStore'
 import { ROOM } from './dims'
+import { dampMix, musicColor } from './musicLights'
 
 /** Violeta suave: el LED mezcla el color del mood con este tono para no gritar. */
 const SOFT = new THREE.Color('#8a6bff')
@@ -70,13 +71,18 @@ export function CeilingLed() {
   )
   const profile = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a2f45', metalness: 0.6, roughness: 0.4 }), [])
   const t = useRef(0)
+  const mix = useRef(0)
+  const calm = useMemo(() => new THREE.Color(), [])
 
   useFrame((_, delta) => {
     t.current += delta
     const b = sampleBeat()
     const breathe = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(t.current * 0.6)
-    const k = breathe + b.energy * b.pulse * 0.25
-    color.copy(ambience.led).lerp(SOFT, 0.45)
+    calm.copy(ambience.led).lerp(SOFT, 0.45)
+    // Con música y fuera de la consola: colores que cambian y pulso fuerte
+    mix.current = dampMix(mix.current, delta, reducedMotion)
+    const extra = musicColor(color, calm, mix.current, t.current, b, reducedMotion)
+    const k = breathe + b.energy * b.pulse * 0.25 + extra * 1.2
     strip.color.copy(color).multiplyScalar(3.2 * k)
     glow.color.copy(color).multiplyScalar(0.5 * k)
   })

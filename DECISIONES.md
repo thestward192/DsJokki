@@ -417,3 +417,20 @@ Nuevo componente `room/JapanDecor.tsx` (procedural y original; un subcomponente 
 - **Calendario de cuenta atrás "日本まで ?? DÍAS"** en la pared, entre el estante y el ventanal, con hojas de atrás y anillas. El número es "??" mientras no haya fecha (PENDIENTE del cliente, opcional).
 - Los farolillos miran a la cámara de la habitación. Todo lo que cuelga queda quieto con "reducir movimiento".
 - **Retoques de posición**: el farolillo rojo se movió para no tapar el póster del disco ni los botones de redes, y la guitarra para que no la escondiera la mesa.
+
+## Ajustes tras probar (petición del cliente)
+
+- **Guitarra**: se mueve contra la pared izquierda (x -2.8). Antes tapaba el monitor del stream y luego el micrófono. En pantallas 16:9 queda en el borde izquierdo y se ve entera en pantallas más anchas.
+- **Bocadillo "▶ ¡Tócame!"** (`console/ConsoleHintTag.tsx`):
+  - Flota justo encima de la consola cerrada desde que se entra, con una flechita hacia la consola y un pequeño rebote. Se puede pulsar y enciende la consola.
+  - Con música sonando deja el sitio a la etiqueta "Ahora suena".
+  - El botón de abajo ("Toca la consola para encenderla") ya solo aparece con el teclado (Tab), por accesibilidad.
+- **Luces LED con la música** (`room/musicLights.ts`): con una canción sonando y la consola cerrada, la tira del techo y la de detrás de la mesa **cambian de color** (recorren el círculo cromático y saltan un poco en cada golpe) y laten fuerte al ritmo. El paso entre modos es un fundido. Al parar o al entrar en la consola, vuelven al color tranquilo del mood. Con "reducir movimiento", color fijo y sin latido.
+- **Botones de la consola más pequeños y más bajos**:
+  - Cruceta: brazo de 0.046 a 0.038 y altura de 6 a 4 mm.
+  - A/B/X/Y: radio de 9.2 a 7.8 mm y altura de 7 a 4.5 mm.
+  - START/SELECT: más finos. Las zonas de toque no cambian.
+- **Luz de relleno al abrir la consola** (`console/ConsoleFillLight.tsx`): luz neutra encima de las pantallas que se enciende con un fundido al abrir la consola y se apaga al cerrarla. Antes, según el mood y la lámpara, la carcasa se veía oscura. Siempre está montada (intensidad 0) para no recompilar los shaders.
+- **Luz que se colaba bajo la mesa**:
+  - La lámpara tenía alcance de 4 m y, en calidades sin sombras, atravesaba el tablero y dibujaba una cuña en el suelo. Ahora llega a 1.45 m: toda la mesa, pero no el suelo.
+  - La luz de la tira LED de la mesa sube por encima del tablero y tiene menos alcance (0.9 m), así que ya no tiñe la pared de debajo.

@@ -5,6 +5,8 @@ import { palette } from '../data/palette'
 import { sampleBeat } from '../player/beat'
 import { ambience } from '../scene/ambience'
 import { DESK } from './dims'
+import { dampMix, musicColor } from './musicLights'
+import { useAppStore } from '../store/useAppStore'
 
 const BASE = 2.5
 
@@ -17,11 +19,17 @@ export function LedStrip({ color = palette.neonCyan }: { color?: string }) {
   const material = useRef<THREE.MeshBasicMaterial>(null)
   const light = useRef<THREE.PointLight>(null)
   const [cx, , cz] = DESK.center
+  const reduced = useAppStore((s) => s.reducedMotion)
+  const mix = useRef(0)
+  const calm = useMemo(() => new THREE.Color(), [])
 
-  useFrame(() => {
+  useFrame(({ clock }, delta) => {
     const b = sampleBeat()
-    const k = b.energy * b.pulse
-    base.copy(ambience.led)
+    calm.copy(ambience.led)
+    mix.current = dampMix(mix.current, delta, reduced)
+    // Mismo color que la tira del techo (fase desplazada para que no sean idénticas)
+    const extra = musicColor(base, calm, mix.current, clock.elapsedTime + 4, b, reduced)
+    const k = b.energy * b.pulse + extra * 1.5
     material.current?.color.copy(base).multiplyScalar(BASE + k * 2)
     if (light.current) {
       light.current.color.copy(base)
@@ -36,7 +44,8 @@ export function LedStrip({ color = palette.neonCyan }: { color?: string }) {
         <meshBasicMaterial ref={material} color={base.clone().multiplyScalar(BASE)} toneMapped={false} />
       </mesh>
       {/* Luz que tiñe la pared de atrás */}
-      <pointLight ref={light} color={color} intensity={1.2} distance={1.6} decay={2} position={[0, 0.05, -0.2]} />
+      {/* Por encima del tablero y con poco alcance: tiñe la pared de arriba, no la de debajo de la mesa */}
+      <pointLight ref={light} color={color} intensity={1.2} distance={0.9} decay={2} position={[0, 0.3, -0.15]} />
     </group>
   )
 }

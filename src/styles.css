@@ -275,6 +275,57 @@ canvas {
   background: var(--orange);
   outline: none;
 }
+/* Bocadillo "¡Tócame!" sobre la consola cerrada */
+.console-hint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font: 13px/1.2 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.9);
+  border: 2px solid var(--white);
+  box-shadow: 3px 3px 0 var(--orange);
+  cursor: pointer;
+  white-space: nowrap;
+  animation: console-hint-bob 1.6s ease-in-out infinite;
+}
+/* Flechita del bocadillo apuntando a la consola */
+.console-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-right: 2px solid var(--white);
+  border-bottom: 2px solid var(--white);
+  transform: translateX(-50%) rotate(45deg);
+}
+.console-hint:hover {
+  background: var(--orange);
+  animation-play-state: paused;
+}
+.console-hint__arrow {
+  color: var(--orange);
+  animation: os-blink 1s steps(1) infinite;
+}
+.console-hint:hover .console-hint__arrow {
+  color: var(--white);
+}
+@keyframes console-hint-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-hint,
+  .console-hint__arrow {
+    animation: none;
+  }
+}
 .now-playing-tag__text {
   overflow: hidden;
   text-overflow: ellipsis;
