@@ -2,7 +2,7 @@ import { ClothesRack } from './ClothesRack'
 import { Curtain } from './Curtain'
 import { Desk } from './Desk'
 import { DeskLamp } from './DeskLamp'
-import { Garland } from './Garland'
+import { CeilingLed } from './CeilingLed'
 import { LedStrip } from './LedStrip'
 import { Plant } from './Plant'
 import { Shelf } from './Shelf'
@@ -41,7 +41,7 @@ export function Room() {
       </Suspense>
       <Shelf />
       <WallDecor />
-      <Garland />
+      <CeilingLed />
       <Plant />
       <ClothesRack />
       <Sofa />

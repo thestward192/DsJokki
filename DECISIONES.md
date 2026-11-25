@@ -377,3 +377,13 @@ Cambios de esta parte:
   - **Verticales** (ジョツキ, 日本へ, 夜ねこ, 夢の旅): pegados a la fachada cerca de un borde, como en las calles de Tokio, con caja de grosor y escuadras arriba y abajo.
   - **Horizontales** (TU PRIORIDAD, NO SÉ): carteles de azotea con patas y pasarela.
 - Se mantienen el pulso al ritmo, el zumbido, el rótulo roto y el realce por el color del mood. Son 6 cajas más con texturas pequeñas, así que el coste en celular es mínimo.
+
+## Ronda de mejoras — Parte 4: tira LED en lugar de la guirnalda
+
+- **Se quita la guirnalda** de bombillas de colores (`Garland.tsx`, borrado): daba aire de fiesta.
+- **Nueva tira LED** (`room/CeilingLed.tsx`):
+  - Recorre la pared del ventanal (justo encima, a 2.83 m) y las dos paredes laterales.
+  - Es un perfil de aluminio con el difusor encendido y un **halo suave** sobre la pared. El halo es un plano con degradado y mezcla aditiva, sin luces reales, así que apenas cuesta en celular.
+- **Color**: sigue al mood de la canción (`ambience.led`) mezclado al 45 % con un violeta suave (#8a6bff), para que acompañe sin gritar.
+- **Movimiento**: respira muy despacio (±10 %) y late muy poco con la música. Con "reducir movimiento" queda fija.
+- La tira LED que ya había detrás de la mesa se mantiene.
