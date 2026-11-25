@@ -11,7 +11,7 @@ import { useAppStore } from '../store/useAppStore'
 import { useConsoleStore } from '../store/useConsoleStore'
 import { CONSOLE_COLORS, useSettingsStore } from '../store/useSettingsStore'
 import { DPad, FaceButtons, SmallButtons } from './ConsoleButtons'
-import { BOTTOM_SCREEN_Z, CONTROLS, POCKET } from './dims'
+import { BOTTOM_SCREEN_Z, CONTROLS, POCKET, TOP_SCREEN_Z } from './dims'
 import { Screen } from './Screen'
 import { ScreenHtml } from './ScreenHtml'
 import { PlayerAnchor } from '../player/PlayerAnchor'
@@ -183,13 +183,16 @@ export function PocketConsole() {
           {/* Cara interior: pantalla superior + rejillas (miran a -y) */}
           {/* rotation-x π: mira hacia -y y el "arriba" de la imagen queda hacia las orejas */}
           <group position={[0, GAP - 0.0002, 0]} rotation-x={Math.PI}>
-            <Screen which="top" frame={frame} />
-            <PlayerAnchor />
-            {showHtml && (
-              <ScreenHtml>
-                <TopScreen />
-              </ScreenHtml>
-            )}
+            {/* Tras girar π, +z local apunta a la bisagra */}
+            <group position={[0, 0, -TOP_SCREEN_Z]}>
+              <Screen which="top" frame={frame} />
+              <PlayerAnchor />
+              {showHtml && (
+                <ScreenHtml>
+                  <TopScreen />
+                </ScreenHtml>
+              )}
+            </group>
             {[-1, 1].map((s) => (
               <mesh key={s} position={[s * CONTROLS.x, 0.0006, 0]} rotation-x={-Math.PI / 2}>
                 <planeGeometry args={[0.036, 0.06]} />

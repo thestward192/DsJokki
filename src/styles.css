@@ -90,9 +90,11 @@ canvas {
   transform: translate(2px, 2px);
 }
 
+/* Vertical (celular): abajo al centro, bajo la pantalla inferior; arriba
+   chocaría con los botones de redes */
 .console-close {
   position: fixed;
-  top: max(16px, env(safe-area-inset-top));
+  bottom: max(20px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 50;
@@ -100,6 +102,20 @@ canvas {
 
 .console-close:active {
   transform: translate(calc(-50% + 2px), 2px);
+}
+
+/* Pantallas apaisadas: las pantallas de la consola llenan el alto, así que
+   CERRAR va al lado izquierdo (sobra ancho) en vez de taparlas por arriba */
+@media (min-aspect-ratio: 1/1) {
+  .console-close {
+    bottom: auto;
+    top: 50%;
+    left: max(24px, env(safe-area-inset-left));
+    transform: translateY(-50%);
+  }
+  .console-close:active {
+    transform: translate(2px, calc(-50% + 2px));
+  }
 }
 
 .console-close__hint {

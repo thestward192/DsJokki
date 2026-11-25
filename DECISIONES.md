@@ -329,3 +329,29 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Rendimiento en celular con la consola abierta**: sin postprocesado (bloom, ruido, viñeta). La cámara mira a la consola, la ciudad queda fuera de cuadro (three.js no la dibuja) y así sobra GPU para el HTML 3D y el vídeo.
 - **Fallo grave corregido**: al bajar la calidad automática, el vapor del ramen reducía sus partículas y lanzaba un error en cada frame, lo que **detenía todo el render 3D** (pantalla negra). Ahora recorre solo las partículas actuales.
 - **Combinación secreta probada**: ↑↓←→↑↓←→ + Enter + Esc → "¡CÓDIGO ACEPTADO!", se abre ??? y queda guardado.
+
+---
+
+## Ronda de mejoras — Parte 1: consola, interfaz y lluvia (petición del cliente)
+
+El cliente pidió una lista de mejoras para ir haciendo por partes. Orden acordado:
+1. Consola más grande, interfaz más clara y lluvia más baja (esta parte).
+2. Mesa: cable de los audífonos y micrófono que se sale del monitor.
+3. Ventana: rótulos de neón pegados a los edificios.
+4. Luces del techo con otro estilo (tira LED).
+5. Repisa con objetos con sentido y camisetas con más detalle.
+6. Más detalles de Japón y de los gustos de Jokki en la habitación.
+
+Cambios de esta parte:
+- **Pantallas más grandes**:
+  - La tapa se abre a **140°** (antes 110°) y la cámara mira desde la bisectriz (70°). Las dos pantallas quedan casi de frente y se pierde poco tamaño por la inclinación.
+  - Las pantallas pasan de 0.22×0.165 a **0.24×0.18** y se acercan a la bisagra (`TOP_SCREEN_Z`, `BOTTOM_SCREEN_Z`). El hueco entre ellas baja de ~0.085 a ~0.04 m.
+  - El encuadre solo cuenta las pantallas y llena el **93 %** del alto.
+  - En 1280×720 cada pantalla pasa de 366×234 a **~423×300 px**.
+- **CERRAR**: en ventanas apaisadas va al lado izquierdo, centrado en vertical; en vertical (celular) va abajo. Antes tapaba la pantalla o los botones de redes.
+- **Texto nítido**:
+  - La interfaz se maqueta a 320×240, pero se dibuja al doble (`zoom: 2` y la mitad de escala 3D). Chrome la rasteriza con más resolución y el texto deja de verse borroso al ampliarse.
+  - Tamaño base **16 px**, el nativo de DotGothic16. Antes era 14 px y los textos secundarios de 10–11 px se veían apretados. Ningún texto baja de 13 px (`--os-fs-small`).
+  - Más interlineado, filas de lista de 24 px y más aire en los diálogos, el perfil y la nota del diario.
+- **Cabecera de las apps**: barra fija arriba con la pestaña del título y un botón **(B) VOLVER** (icono de botón dibujado), tocable en celular. Tapa la fila de faroles del fondo, que solo se ve en el inicio.
+- **Lluvia**: el ambiente de lluvia baja a ~40 % del volumen anterior (`0.005 + lluvia × 0.02`).

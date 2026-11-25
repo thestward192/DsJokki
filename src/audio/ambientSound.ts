@@ -45,7 +45,8 @@ function update() {
   const music = usePlayerStore.getState().status === 'playing'
   const target = on ? (music ? 0.3 : 1) : 0
   master.gain.setTargetAtTime(target, a.currentTime, 0.4)
-  rainGain.gain.setTargetAtTime(0.012 + ambience.rain * 0.05, a.currentTime, 0.8)
+  // Lluvia suave de fondo: antes abrumaba (0.012 + 0.05); ahora ~40 % de eso
+  rainGain.gain.setTargetAtTime(0.005 + ambience.rain * 0.02, a.currentTime, 0.8)
 }
 
 /** Llamar una vez; arranca con el primer gesto del usuario. */
@@ -66,7 +67,7 @@ export function initAmbientSound() {
     rf.frequency.value = 1400
     rf.Q.value = 0.4
     rainGain = a.createGain()
-    rainGain.gain.value = 0.03
+    rainGain.gain.value = 0.012
     loop(a, noiseBuffer(a, 3), rf, rainGain)
 
     // Ciudad lejana

@@ -23,7 +23,7 @@ export const copy = {
   },
 
   common: {
-    back: 'B: VOLVER',
+    back: 'VOLVER',
     soon: 'Próximamente…',
     soonLong: '¡Aún no está! Próximamente…',
     platformQuestion: '¿Elegir plataforma?',

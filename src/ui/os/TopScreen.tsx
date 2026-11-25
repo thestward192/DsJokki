@@ -52,8 +52,8 @@ export function TopScreen() {
           <div>
             <p className="os-dim">PISTA {String(song.n).padStart(2, '0')}</p>
             <p className="os-big">{song.title}</p>
-            <p className="os-dim">YouTube: {yt ? 'OK' : copy.common.soon}</p>
-            <p className="os-dim">Spotify: {sp ? 'OK' : copy.common.soon}</p>
+            <p className="os-dim os-small">YouTube: {yt ? 'OK' : copy.common.soon}</p>
+            <p className="os-dim os-small">Spotify: {sp ? 'OK' : copy.common.soon}</p>
           </div>
         </div>
       )

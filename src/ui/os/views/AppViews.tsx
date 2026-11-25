@@ -7,14 +7,15 @@ import { currentQualityOption, SETTINGS_ROWS, useOsStore, type AppId, type Setti
 import { CONSOLE_COLORS, useSettingsStore } from '../../../store/useSettingsStore'
 import { PixelIcon } from '../PixelIcon'
 
-/** Cabecera de cada app: pestaña con el título + pista de volver. */
-function AppHeader({ title, jp }: { title: string; jp?: string }) {
+/** Cabecera de cada app: barra fija arriba con el título y el botón B (volver). */
+export function AppHeader({ title, jp }: { title: string; jp?: string }) {
   return (
     <header className="os-header">
       <span className="os-tab">{jp ?? title}</span>
-      <button className="os-header__back" onClick={() => useOsStore.getState().input('B')}>
-          {copy.common.back}
-        </button>
+      <button className="os-header__back" onClick={() => useOsStore.getState().input('B')} aria-label="Volver (botón B)">
+        <span className="os-key" aria-hidden="true">B</span>
+        {copy.common.back}
+      </button>
     </header>
   )
 }

@@ -3,6 +3,7 @@ import { copy } from '../../../data/copy'
 import { songs } from '../../../data/songs'
 import { useBeatCss } from '../../../player/beat'
 import { useOsStore } from '../../../store/useOsStore'
+import { AppHeader } from './AppViews'
 import { formatTime, usePlayerStore } from '../../../store/usePlayerStore'
 
 const BARS = 12
@@ -30,12 +31,7 @@ export function PlayerView() {
 
   return (
     <div className="os-player" ref={root}>
-      <header className="os-header">
-        <span className="os-tab">{copy.player.title}</span>
-        <button className="os-header__back" onClick={() => useOsStore.getState().input('B')}>
-          {copy.common.back}
-        </button>
-      </header>
+      <AppHeader title={copy.player.title} />
 
       <div className="os-player__box">
         {song ? (

@@ -9,9 +9,14 @@ export const UI_H = 240
 /*
  * drei <Html transform> dibuja 1 px CSS = 1/40 unidades (distanceFactor 10).
  * Escalamos para que 320 px ocupen exactamente el ancho de la pantalla 3D.
+ *
+ * Nitidez: la UI se maqueta a 320×240 pero se dibuja al doble (zoom: 2) y la
+ * escala 3D se divide entre 2. Chrome rasteriza la capa al tamaño del DOM, así
+ * que el texto queda nítido aunque la pantalla se vea más grande que 320 px.
  */
 const PX = 10 / 400
-const SCALE = POCKET.screen.w / (UI_W * PX)
+const RENDER_ZOOM = 2
+const SCALE = POCKET.screen.w / (UI_W * PX * RENDER_ZOOM)
 
 /**
  * Coloca HTML sobre una pantalla de la consola (DESIGN §7). Mismo marco que
@@ -28,7 +33,7 @@ export function ScreenHtml({ children }: { children: ReactNode }) {
       zIndexRange={[40, 0]}
       wrapperClass="screen-html"
     >
-      {children}
+      <div style={{ zoom: RENDER_ZOOM }}>{children}</div>
     </Html>
   )
 }

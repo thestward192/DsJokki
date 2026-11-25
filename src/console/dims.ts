@@ -13,21 +13,28 @@ export const POCKET = {
   lidT: 0.024, // grosor de la tapa
   lidGap: 0.009, // hueco entre mitades con la tapa cerrada (los botones sobresalen)
   radius: 0.012,
-  openAngle: THREE.MathUtils.degToRad(110),
+  // 140°: más abierta que una consola real; así las dos pantallas quedan casi
+  // de frente a la cámara y se ven más grandes (menos escorzo)
+  openAngle: THREE.MathUtils.degToRad(140),
   /** Posición sobre la mesa (centro de la mitad inferior) */
   position: new THREE.Vector3(0, DESK.topY, 0.08),
-  screen: { w: 0.22, h: 0.165 }, // 4:3
+  screen: { w: 0.24, h: 0.18 }, // 4:3
 }
 
-/** Desplazamiento en z de la pantalla inferior respecto al centro de la base. */
-export const BOTTOM_SCREEN_Z = -0.02
+/**
+ * Desplazamiento en z de cada pantalla respecto al centro de su mitad, hacia la
+ * bisagra: así el hueco entre las dos pantallas es pequeño y, al encuadrarlas,
+ * las pantallas ocupan más de la vista.
+ */
+export const BOTTOM_SCREEN_Z = -0.026
+export const TOP_SCREEN_Z = -0.022
 
 /**
  * Posición x de la cruceta (−) y de los botones (+), y z de cada grupo.
  * Todo cae dentro de la franja de la pantalla inferior, así el encuadre
  * ajustado a las pantallas no corta ningún botón.
  */
-export const CONTROLS = { x: 0.158, dpadZ: -0.028, faceZ: -0.034, smallZ: 0.042 }
+export const CONTROLS = { x: 0.162, dpadZ: -0.032, faceZ: -0.038, smallZ: 0.04 }
 
 /** Centro de las pantallas en coordenadas de mundo con la tapa abierta. */
 function screenCenters() {
@@ -35,7 +42,7 @@ function screenCenters() {
   const hinge = new THREE.Vector3(p.x, p.y + baseT, p.z - depth / 2)
   // La tapa gira sobre X alrededor de la bisagra; la pantalla superior está
   // en su cara interior (y=0 local), a depth/2 de la bisagra.
-  const top = new THREE.Vector3(0, lidGap, depth / 2).applyAxisAngle(new THREE.Vector3(1, 0, 0), -openAngle).add(hinge)
+  const top = new THREE.Vector3(0, lidGap, depth / 2 + TOP_SCREEN_Z).applyAxisAngle(new THREE.Vector3(1, 0, 0), -openAngle).add(hinge)
   return {
     top,
     bottom: new THREE.Vector3(p.x, p.y + baseT, p.z + BOTTOM_SCREEN_Z),
@@ -52,10 +59,11 @@ export const SCREEN_CENTERS = screenCenters()
  *  - escritorio: pantallas + cruceta y botones a los lados (sobra ancho)
  *  - celular: solo las pantallas, que ocupan casi todo el ancho; la interfaz
  *    se usa tocando directamente las pantallas
- * La cámara mira desde ~55° de elevación (bisectriz entre las normales de las
- * dos pantallas, así ambas se leen igual de bien).
+ * La cámara mira desde la bisectriz entre las normales de las dos pantallas
+ * (mitad del ángulo de apertura: 70° con la tapa a 140°), así ambas se leen
+ * igual de bien y casi de frente.
  */
-const ELEVATION = THREE.MathUtils.degToRad(55)
+const ELEVATION = POCKET.openAngle / 2
 const VIEW_DIR = new THREE.Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION)) // del objetivo a la cámara
 const CAM_UP = new THREE.Vector3(0, Math.cos(ELEVATION), -Math.sin(ELEVATION))
 const CAM_RIGHT = new THREE.Vector3(1, 0, 0)
@@ -82,7 +90,7 @@ const probe = new THREE.PerspectiveCamera()
 const tmp = new THREE.Vector3()
 
 export function consolePose(aspect: number, fovDeg: number, mobile: boolean) {
-  const pts = framePoints(!mobile)
+  const pts = framePoints(false)
   const target = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5)
   probe.fov = fovDeg
   probe.aspect = aspect
@@ -90,8 +98,8 @@ export function consolePose(aspect: number, fovDeg: number, mobile: boolean) {
   probe.far = 50
   probe.updateProjectionMatrix()
   // Ocupación objetivo (NDC): un pequeño margen para que nada quede pegado al borde.
-  // En escritorio se deja algo más arriba para el botón CERRAR.
-  const fill = mobile ? 0.94 : 0.8
+  // (el botón CERRAR va a un lado en pantallas apaisadas, no encima)
+  const fill = mobile ? 0.95 : 0.93
   let dist = 0.7
   // Ajuste iterativo con la perspectiva real (los puntos cercanos se ven más grandes)
   for (let k = 0; k < 12; k++) {
