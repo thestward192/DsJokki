@@ -366,3 +366,14 @@ Cambios de esta parte:
 - **Micrófono de streamer** (`StreamerSetup.tsx`): ahora es un brazo articulado (pinza, poste, doble barra con muelle naranja y articulaciones) en la esquina trasera izquierda. El micro de condensador cuelga con araña, rejilla y un LED rosa de "en directo".
   - Va a la **izquierda** del monitor. La cámara ve ese rincón desde la derecha, así que lo que está delante se desplaza a la izquierda en pantalla y ya no tapa el monitor.
 - **Herramienta de desarrollo**: solo con `npm run dev`, `window.__devCam = { pos: [x,y,z], target: [x,y,z] }` fija la cámara para revisar objetos de cerca. `window.__devCam = undefined` la devuelve a su sitio. No existe en la versión publicada.
+
+## Ronda de mejoras — Parte 3: rótulos de neón en sus edificios
+
+- **Causa**: los rótulos tenían posiciones fijas en z = -5.9, pero todos los edificios de la capa cercana (generados al azar) tienen la azotea por debajo del alféizar. Desde la habitación, los rótulos se veían flotando delante de la capa media (z = -10), sin nada detrás.
+- **Arreglo** (`city/NeonSigns.tsx`): cada rótulo trae **su propio edificio cercano** en 3D (`SignBuilding`).
+  - Es una caja con fachada de ventanas (canvas pequeño con semilla), laterales oscuros que se ven con el parallax y un remate en la azotea (depósito de agua o cuarto de máquinas).
+  - Los edificios tienen alturas y profundidades algo distintas, para que parezca una calle.
+- **Montaje**:
+  - **Verticales** (ジョツキ, 日本へ, 夜ねこ, 夢の旅): pegados a la fachada cerca de un borde, como en las calles de Tokio, con caja de grosor y escuadras arriba y abajo.
+  - **Horizontales** (TU PRIORIDAD, NO SÉ): carteles de azotea con patas y pasarela.
+- Se mantienen el pulso al ritmo, el zumbido, el rótulo roto y el realce por el color del mood. Son 6 cajas más con texturas pequeñas, así que el coste en celular es mínimo.
