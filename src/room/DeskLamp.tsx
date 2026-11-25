@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { isFocused, useConsoleStore } from '../store/useConsoleStore'
 import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { Outlined } from '../scene/Outlined'
@@ -9,6 +11,9 @@ import { DESK } from './dims'
 
 const BODY = '#e8642c' // naranja del disco: punto de color cálido en el lado izquierdo
 const ELBOW: [number, number, number] = [-0.06, 0.4, 0.02]
+const LAMP = 7.5
+/** Con la consola abierta la lámpara (pegada a ella) quemaba la carcasa en blanco */
+const LAMP_CONSOLE = 2.2
 
 /**
  * Lámpara de escritorio articulada. Lleva su propia luz (la principal del
@@ -24,6 +29,14 @@ export function DeskLamp({ position = [-0.95, DESK.topY, -0.4] as [number, numbe
     target.position.set(0.85, -0.05, 0.35)
     if (spot.current) spot.current.target = target
   }, [target])
+
+  // Bajar la lámpara con un fundido mientras la consola está abierta
+  useFrame((_, delta) => {
+    const l = spot.current
+    if (!l) return
+    const goal = isFocused(useConsoleStore.getState().state) ? LAMP_CONSOLE : LAMP
+    l.intensity = THREE.MathUtils.damp(l.intensity, goal, 3, delta)
+  })
 
   return (
     <group position={position}>
@@ -60,7 +73,7 @@ export function DeskLamp({ position = [-0.95, DESK.topY, -0.4] as [number, numbe
         color={palette.lampWarm}
         // distance 1.45: llega a toda la mesa (hasta el peluche) pero no al suelo (sin sombras, la luz
         // atravesaba el tablero y se colaba por debajo de la mesa)
-        intensity={7.5}
+        intensity={LAMP}
         distance={1.45}
         angle={0.85}
         penumbra={0.75}

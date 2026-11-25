@@ -434,3 +434,7 @@ Nuevo componente `room/JapanDecor.tsx` (procedural y original; un subcomponente 
 - **Luz que se colaba bajo la mesa**:
   - La lámpara tenía alcance de 4 m y, en calidades sin sombras, atravesaba el tablero y dibujaba una cuña en el suelo. Ahora llega a 1.45 m: toda la mesa, pero no el suelo.
   - La luz de la tira LED de la mesa sube por encima del tablero y tiene menos alcance (0.9 m), así que ya no tiñe la pared de debajo.
+- **Bocadillo "¡Tócame!" y etiqueta "Ahora suena" más arriba**: a 0.22 m sobre la consola (antes 0.10 y 0.12), para que no tapen la consola.
+- **Consola abierta quemada en blanco** (captura del cliente: el lado izquierdo de la carcasa se veía blanco, sobre todo en color blanco y calidad alta):
+  - La lámpara del escritorio, que está pegada a la consola, baja de 7.5 a 2.2 con un fundido mientras la consola está abierta, y vuelve al cerrarla.
+  - La luz de relleno baja de 1.8 a 0.9.

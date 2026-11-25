@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { isFocused, useConsoleStore } from '../store/useConsoleStore'
 import { SCREEN_CENTERS } from './dims'
 
-const MAX = 1.8
+const MAX = 0.9
 // Entre las dos pantallas, por encima y algo hacia la cámara
 const POS = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5).add(new THREE.Vector3(0, 0.45, 0.3))
 

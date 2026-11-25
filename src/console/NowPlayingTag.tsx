@@ -20,7 +20,7 @@ export function NowPlayingTag() {
   if (consoleState !== 'closed' || current === null || status === 'idle') return null
 
   return (
-    <Html position={[POCKET.position.x, POCKET.position.y + 0.12, POCKET.position.z]} center zIndexRange={[30, 0]}>
+    <Html position={[POCKET.position.x, POCKET.position.y + 0.22, POCKET.position.z]} center zIndexRange={[30, 0]}>
       <button className="now-playing-tag" onClick={openPlayer} aria-label={`${copy.player.nowPlaying}: ${songs[current].title}. ${copy.player.reopenLong}`}>
         <span className={`eq${status === 'playing' ? ' is-on' : ''}`} aria-hidden="true">
           <i />

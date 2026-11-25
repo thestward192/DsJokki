@@ -22,7 +22,7 @@ export function ConsoleHintTag() {
   if (current !== null && status !== 'idle') return null
 
   return (
-    <Html position={[POCKET.position.x, POCKET.position.y + 0.1, POCKET.position.z]} center zIndexRange={[30, 0]}>
+    <Html position={[POCKET.position.x, POCKET.position.y + 0.22, POCKET.position.z]} center zIndexRange={[30, 0]}>
       <button className="console-hint" onClick={open} tabIndex={-1} aria-hidden="true">
         <span className="console-hint__arrow">▶</span> ¡Tócame!
       </button>
