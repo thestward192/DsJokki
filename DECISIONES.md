@@ -387,3 +387,19 @@ Cambios de esta parte:
 - **Color**: sigue al mood de la canción (`ambience.led`) mezclado al 45 % con un violeta suave (#8a6bff), para que acompañe sin gritar.
 - **Movimiento**: respira muy despacio (±10 %) y late muy poco con la música. Con "reducir movimiento" queda fija.
 - La tira LED que ya había detrás de la mesa se mantiene.
+
+## Ronda de mejoras — Parte 5: estante con sentido y ropa con detalle
+
+- **Estante** (`room/Shelf.tsx`), rehecho para que cuente la historia de Jokki:
+  - **Abajo**: dos colecciones de manga ordenadas por tomo. Los lomos tienen franja de color, símbolo de la serie (旅 / 夜) y número, todo en una sola textura con UV por libro. Al lado, un sujetalibros con silueta de gato y una pila de CDs con la portada del disco.
+  - **Medio**: un **daruma** con un solo ojo pintado (el deseo de ir a Japón aún no se cumple), un gato de la suerte con collar y cascabel, un tren bala de juguete sobre su vía y una cámara de carrete con correa. Del canto cuelgan dos amuletos omamori.
+  - **Arriba**: un bonsái en maceta baja, una foto enmarcada del monte Fuji al atardecer y una **hucha de cristal "FONDO JAPÓN ¥"** con monedas.
+  - Las baldas llevan canto más oscuro y escuadras metálicas.
+  - Todo es procedural y original: objetos tradicionales genéricos, sin personajes ni marcas.
+- **Ropa del perchero** (`room/ClothesRack.tsx`):
+  - **Silueta real**: extrusión fina de la forma de la prenda (cuello, hombros, mangas), con bisel para bordes blandos y una caída curva (los lados hacia atrás y ondas suaves abajo). Ya no parecen de cartón.
+  - **Estampado en canvas**:
+    - Camiseta: sol con franjas, ciudad, "ジョツキ" y "SOLO NECESITABA IR A JAPÓN".
+    - Sudadera: costuras de las mangas, puños y bajo de canalé, bolsillo canguro, cordones y "JOKKI / 日本へ".
+  - Las dos llevan sombra de tela y arrugas en el estampado.
+  - Perchas con gancho y brazos, capucha por detrás y perchero con bases y remates.
