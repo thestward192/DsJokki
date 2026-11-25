@@ -55,25 +55,6 @@ export function PlayerHost() {
     [],
   )
 
-  // Modo "slot" (celular): seguir el hueco de la pantalla superior 2D
-  useEffect(() => {
-    if (mode !== 'slot') return
-    let raf = 0
-    const loop = () => {
-      const slot = document.querySelector<HTMLElement>('.mobile-console [data-player-slot]')
-      const el = boxRef.current
-      if (slot && el) {
-        const r = slot.getBoundingClientRect()
-        el.style.transform = `translate(${r.left}px, ${r.top}px)`
-        el.style.width = `${r.width}px`
-        el.style.height = `${r.height}px`
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [mode])
-
   // Limpiar estilos en línea al salir de los modos posicionados por JS
   useLayoutEffect(() => {
     const el = boxRef.current
@@ -81,7 +62,7 @@ export function PlayerHost() {
     if (mode === 'screen3d') {
       el.style.width = `${VIDEO_W}px`
       el.style.height = `${VIDEO_H}px`
-    } else if (mode !== 'slot') {
+    } else {
       el.style.transform = ''
       el.style.width = ''
       el.style.height = ''

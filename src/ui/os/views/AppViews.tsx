@@ -12,7 +12,9 @@ function AppHeader({ title, jp }: { title: string; jp?: string }) {
   return (
     <header className="os-header">
       <span className="os-tab">{jp ?? title}</span>
-      <span className="os-header__back">{copy.common.back}</span>
+      <button className="os-header__back" onClick={() => useOsStore.getState().input('B')}>
+          {copy.common.back}
+        </button>
     </header>
   )
 }

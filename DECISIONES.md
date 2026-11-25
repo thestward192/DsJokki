@@ -316,3 +316,16 @@ Registro de decisiones tomadas donde DESIGN.md no definía algo, o donde había 
 - **Gato**: 5 clics seguidos (menos de 1.5 s entre clics) → salta en parábola a la mesa y se queda junto a la consola durante la visita. Probado. Dos arreglos: la posición del gato usa constantes (antes, al cambiar la calidad automática, la escena se volvía a dibujar y lo devolvía al alféizar) y el salto es un único tween calculado a mano (con varios tweens se quedaba congelado en el aire).
 - **Corrección de la fase 9**: la capa de carga no se desmontaba (el cambio a "leaving" cancelaba el temporizador de salida).
 - **PENDIENTE (petición del cliente)**: quitar la capa 2D del celular y dejar la consola en 3D también en el teléfono, con buen rendimiento.
+
+---
+
+## Ajustes tras la fase 10 (petición del cliente)
+
+- **Encuadre de la consola calculado según la ventana** (`consolePose` en `console/dims.ts`): en vez de una pose fija, la cámara se coloca para que **las dos pantallas llenen la vista** (ajuste iterativo con la perspectiva real, centrado arriba/abajo). Elevación ~55°, como antes.
+  - Escritorio: entran las pantallas más la cruceta y los botones; ocupan ~80 % del alto (deja sitio al botón CERRAR). En 1280×720 cada pantalla pasa de ~300×190 a **~366×234 px**.
+  - Celular: solo las pantallas, que ocupan casi todo el ancho (~366 px de 390). La interfaz se usa **tocando las pantallas**; "B: VOLVER" ahora es un botón tocable en la cabecera de cada app.
+- **Botones de la consola**: reacomodados dentro de la franja de la pantalla inferior (cruceta a la izquierda; A/B/X/Y y START/SELECT a la derecha, más arriba) y **más pequeños**, a petición del cliente.
+- **Se quita la capa 2D del celular** (`MobileConsole`): la consola también es 3D en el teléfono. El reproductor vuelve a pegarse a la pantalla 3D (modo `screen3d`) en todos los dispositivos; desaparece el modo `slot`.
+- **Rendimiento en celular con la consola abierta**: sin postprocesado (bloom, ruido, viñeta). La cámara mira a la consola, la ciudad queda fuera de cuadro (three.js no la dibuja) y así sobra GPU para el HTML 3D y el vídeo.
+- **Fallo grave corregido**: al bajar la calidad automática, el vapor del ramen reducía sus partículas y lanzaba un error en cada frame, lo que **detenía todo el render 3D** (pantalla negra). Ahora recorre solo las partículas actuales.
+- **Combinación secreta probada**: ↑↓←→↑↓←→ + Enter + Esc → "¡CÓDIGO ACEPTADO!", se abre ??? y queda guardado.

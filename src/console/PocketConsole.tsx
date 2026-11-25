@@ -40,7 +40,6 @@ export function PocketConsole() {
   const open = useConsoleStore((s) => s.open)
   const setState = useConsoleStore((s) => s.setState)
   const reducedMotion = useAppStore((s) => s.reducedMotion)
-  const isMobile = useAppStore((s) => s.isMobile)
   const consoleColor = useSettingsStore((s) => s.consoleColor)
 
   const root = useRef<THREE.Group>(null)
@@ -50,9 +49,8 @@ export function PocketConsole() {
   const [frame, setFrame] = useState<ScreenFrame>('off')
 
   const closed = state === 'closed'
-  // HTML de JOKKI OS sobre las pantallas: solo encendida y en escritorio
-  // (en celular se usa la capa 2D a pantalla completa, ver MobileConsole).
-  const showHtml = state === 'on' && !isMobile
+  // HTML de JOKKI OS sobre las pantallas 3D (escritorio y celular), solo encendida
+  const showHtml = state === 'on'
   useCursor(hovered && closed)
 
   // Materiales y texturas (se crean una vez)
@@ -149,7 +147,7 @@ export function PocketConsole() {
             </ScreenHtml>
           )}
         </group>
-        <DPad position={[-CONTROLS.x, 0, -0.012]} />
+        <DPad position={[-CONTROLS.x, 0, CONTROLS.dpadZ]} />
         <FaceButtons position={[CONTROLS.x, 0, CONTROLS.faceZ]} />
         <SmallButtons position={[CONTROLS.x, 0, CONTROLS.smallZ]} />
       </group>

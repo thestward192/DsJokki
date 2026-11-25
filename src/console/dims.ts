@@ -22,8 +22,12 @@ export const POCKET = {
 /** Desplazamiento en z de la pantalla inferior respecto al centro de la base. */
 export const BOTTOM_SCREEN_Z = -0.02
 
-/** Posición x de la cruceta (−) y de los botones (+), y z de START/SELECT. */
-export const CONTROLS = { x: 0.163, faceZ: -0.016, smallZ: 0.095 }
+/**
+ * Posición x de la cruceta (−) y de los botones (+), y z de cada grupo.
+ * Todo cae dentro de la franja de la pantalla inferior, así el encuadre
+ * ajustado a las pantallas no corta ningún botón.
+ */
+export const CONTROLS = { x: 0.158, dpadZ: -0.028, faceZ: -0.034, smallZ: 0.042 }
 
 /** Centro de las pantallas en coordenadas de mundo con la tapa abierta. */
 function screenCenters() {
@@ -41,13 +45,74 @@ function screenCenters() {
 export const SCREEN_CENTERS = screenCenters()
 
 /**
- * Encuadres de la cámara con la consola abierta (DESIGN §6.2 y §9.2).
- * Celular: de frente y ocupando casi todo el ancho.
+ * Encuadre de la cámara con la consola abierta (DESIGN §6.2 y §9.2).
+ *
+ * Se calcula según el tamaño de la ventana para que las DOS PANTALLAS llenen
+ * la vista lo más posible:
+ *  - escritorio: pantallas + cruceta y botones a los lados (sobra ancho)
+ *  - celular: solo las pantallas, que ocupan casi todo el ancho; la interfaz
+ *    se usa tocando directamente las pantallas
+ * La cámara mira desde ~55° de elevación (bisectriz entre las normales de las
+ * dos pantallas, así ambas se leen igual de bien).
  */
-const mid = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5)
-export const CONSOLE_POSES = {
-  // Elevación ~55°: bisectriz entre las normales de las dos pantallas, así ambas se leen igual de bien.
-  desktop: { position: new THREE.Vector3(mid.x, mid.y + 0.635, mid.z + 0.445), target: mid.clone() },
-  // Más cenital: la mitad inferior se ve "de pie" y las dos pantallas quedan una sobre otra.
-  mobile: { position: new THREE.Vector3(mid.x, mid.y + 0.7, mid.z + 0.58), target: mid.clone().add(new THREE.Vector3(0, -0.01, 0.01)) },
+const ELEVATION = THREE.MathUtils.degToRad(55)
+const VIEW_DIR = new THREE.Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION)) // del objetivo a la cámara
+const CAM_UP = new THREE.Vector3(0, Math.cos(ELEVATION), -Math.sin(ELEVATION))
+const CAM_RIGHT = new THREE.Vector3(1, 0, 0)
+
+function framePoints(withControls: boolean): THREE.Vector3[] {
+  const { w, h } = POCKET.screen
+  const pts: THREE.Vector3[] = []
+  // Pantalla inferior: plana
+  const b = SCREEN_CENTERS.bottom
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3(b.x + (sx * w) / 2, b.y, b.z + (sz * h) / 2))
+  // Pantalla superior: inclinada con la tapa
+  const up = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(1, 0, 0), -POCKET.openAngle)
+  const t = SCREEN_CENTERS.top
+  for (const sx of [-1, 1]) for (const su of [-1, 1]) pts.push(t.clone().add(new THREE.Vector3((sx * w) / 2, 0, 0)).addScaledVector(up, (su * h) / 2))
+  if (withControls) {
+    const half = POCKET.width / 2 - 0.006
+    pts.push(new THREE.Vector3(-half, b.y, b.z), new THREE.Vector3(half, b.y, b.z))
+  }
+  return pts
+}
+
+/** Pose de cámara que encaja las pantallas en una vista de aspecto/FOV dados. */
+const probe = new THREE.PerspectiveCamera()
+const tmp = new THREE.Vector3()
+
+export function consolePose(aspect: number, fovDeg: number, mobile: boolean) {
+  const pts = framePoints(!mobile)
+  const target = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5)
+  probe.fov = fovDeg
+  probe.aspect = aspect
+  probe.near = 0.01
+  probe.far = 50
+  probe.updateProjectionMatrix()
+  // Ocupación objetivo (NDC): un pequeño margen para que nada quede pegado al borde.
+  // En escritorio se deja algo más arriba para el botón CERRAR.
+  const fill = mobile ? 0.94 : 0.8
+  let dist = 0.7
+  // Ajuste iterativo con la perspectiva real (los puntos cercanos se ven más grandes)
+  for (let k = 0; k < 12; k++) {
+    probe.position.copy(target).addScaledVector(VIEW_DIR, dist)
+    probe.up.set(0, 1, 0)
+    probe.lookAt(target)
+    probe.updateMatrixWorld()
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+    for (const pt of pts) {
+      tmp.copy(pt).project(probe)
+      minX = Math.min(minX, tmp.x); maxX = Math.max(maxX, tmp.x)
+      minY = Math.min(minY, tmp.y); maxY = Math.max(maxY, tmp.y)
+    }
+    // Recentrar (equilibra arriba/abajo e izquierda/derecha)
+    const cx = (minX + maxX) / 2
+    const cy = (minY + maxY) / 2
+    const halfX = (maxX - minX) / 2
+    const halfY = (maxY - minY) / 2
+    target.addScaledVector(CAM_RIGHT, cx * dist * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2) * aspect)
+    target.addScaledVector(CAM_UP, cy * dist * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2))
+    dist *= Math.max(halfX, halfY) / fill
+  }
+  return { position: target.clone().addScaledVector(VIEW_DIR, dist), target }
 }

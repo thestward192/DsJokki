@@ -28,6 +28,7 @@ export function Steam({ count = 10, height = 0.25, spread = 0.03, boost = 1 }: {
   const reducedMotion = useAppStore((s) => s.reducedMotion)
   const n = Math.max(3, Math.round(count * Math.max(particles, 0.4)))
   const sprites = useRef<THREE.Sprite[]>([])
+  sprites.current.length = n
   const seeds = useMemo(() => Array.from({ length: n }, (_, i) => ({ offset: i / n, x: Math.random() - 0.5, z: Math.random() - 0.5 })), [n])
   const materials = useMemo(
     () => Array.from({ length: n }, () => new THREE.SpriteMaterial({ map: getPuff(), transparent: true, depthWrite: false, opacity: 0, color: '#dfe8ff' })),
@@ -36,9 +37,10 @@ export function Steam({ count = 10, height = 0.25, spread = 0.03, boost = 1 }: {
 
   useFrame(({ clock }) => {
     const t = reducedMotion ? 0.5 : clock.elapsedTime * 0.25 * boost
-    sprites.current.forEach((s, i) => {
+    // Recorre las semillas actuales (si la calidad baja, hay menos sprites que antes)
+    seeds.forEach((seed, i) => {
+      const s = sprites.current[i]
       if (!s) return
-      const seed = seeds[i]
       const life = (t + seed.offset) % 1
       s.position.set(seed.x * spread + Math.sin(life * 6 + i) * 0.01 * boost, life * height, seed.z * spread)
       const size = 0.03 + life * 0.07

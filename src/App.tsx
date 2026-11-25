@@ -6,7 +6,6 @@ import { PlayerHost } from './player/PlayerHost'
 import { ConsoleCloseButton } from './ui/ConsoleCloseButton'
 import { DebugPanel } from './ui/DebugPanel'
 import { Hud } from './ui/Hud'
-import { MobileConsole } from './ui/MobileConsole'
 import { RoomDialog } from './ui/RoomDialog'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { ConsoleOpener } from './ui/ConsoleOpener'
@@ -49,7 +48,6 @@ function Room3D() {
       </Suspense>
       <ConsoleOpener />
       <Hud onSimple={() => goTo(true)} />
-      <MobileConsole />
       <PlayerHost />
       <ConsoleCloseButton />
       <RoomDialog />

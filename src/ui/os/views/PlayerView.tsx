@@ -32,7 +32,9 @@ export function PlayerView() {
     <div className="os-player" ref={root}>
       <header className="os-header">
         <span className="os-tab">{copy.player.title}</span>
-        <span className="os-header__back">{copy.common.back}</span>
+        <button className="os-header__back" onClick={() => useOsStore.getState().input('B')}>
+          {copy.common.back}
+        </button>
       </header>
 
       <div className="os-player__box">

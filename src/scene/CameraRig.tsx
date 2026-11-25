@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { easing } from 'maath'
 import gsap from 'gsap'
 import * as THREE from 'three'
-import { CONSOLE_POSES } from '../console/dims'
+import { consolePose as fitConsole } from '../console/dims'
 import { useGyroscope } from '../hooks/useGyroscope'
 import { useAppStore } from '../store/useAppStore'
 import { isFocused, useConsoleStore } from '../store/useConsoleStore'
@@ -42,7 +42,10 @@ export function CameraRig() {
   const first = useRef(true)
 
   const room = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
-  const consolePose = isMobile ? CONSOLE_POSES.mobile : CONSOLE_POSES.desktop
+  // El encuadre de la consola depende del tamaño de la ventana (pantallas lo más grandes posible)
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  const consolePose = useMemo(() => fitConsole(width / Math.max(1, height), room.fov, isMobile), [width, height, room.fov, isMobile])
 
   // FOV según dispositivo
   useEffect(() => {

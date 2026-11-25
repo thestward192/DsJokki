@@ -61,8 +61,8 @@ export function DPad({ position }: { position: [number, number, number] }) {
     [],
   )
 
-  const arm = 0.052
-  const thick = 0.017
+  const arm = 0.046
+  const thick = 0.015
   return (
     <group position={position}>
       <group ref={cross}>
@@ -102,11 +102,11 @@ function RoundButton({ button, position, color }: { button: 'A' | 'B' | 'X' | 'Y
     <group position={position}>
       <group ref={ref}>
         <mesh position={[0, 0.004, 0]} onPointerDown={onDown}>
-          <cylinderGeometry args={[0.0105, 0.0115, 0.008, 20]} />
+          <cylinderGeometry args={[0.0092, 0.01, 0.007, 20]} />
           <meshStandardMaterial color={color} roughness={0.35} metalness={0.1} />
         </mesh>
         <mesh position={[0, 0.0082, 0]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[0.016, 0.016]} />
+          <planeGeometry args={[0.014, 0.014]} />
           <meshBasicMaterial map={letter} transparent depthWrite={false} />
         </mesh>
       </group>
@@ -116,7 +116,7 @@ function RoundButton({ button, position, color }: { button: 'A' | 'B' | 'X' | 'Y
 
 /** A, B, X, Y en rombo con los colores del disco (naranja y azul). */
 export function FaceButtons({ position }: { position: [number, number, number] }) {
-  const s = 0.024
+  const s = 0.021
   return (
     <group position={position}>
       <RoundButton button="X" position={[0, 0, -s]} color={palette.tokyoBlue} />
@@ -137,12 +137,12 @@ function PillButton({ button, position }: { button: 'START' | 'SELECT'; position
     <group position={position}>
       <group ref={ref}>
         <mesh position={[0, 0.003, 0]} rotation-z={Math.PI / 2} onPointerDown={onDown}>
-          <capsuleGeometry args={[0.0042, 0.012, 4, 10]} />
+          <capsuleGeometry args={[0.0036, 0.011, 4, 10]} />
           <meshStandardMaterial color="#2b2f44" roughness={0.5} />
         </mesh>
       </group>
-      <mesh position={[0, 0.0005, 0.011]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[0.032, 0.008]} />
+      <mesh position={[0, 0.0005, 0.009]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[0.028, 0.007]} />
         <meshBasicMaterial map={label} transparent depthWrite={false} />
       </mesh>
     </group>
@@ -152,8 +152,8 @@ function PillButton({ button, position }: { button: 'START' | 'SELECT'; position
 export function SmallButtons({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      <PillButton button="SELECT" position={[-0.017, 0, 0]} />
-      <PillButton button="START" position={[0.017, 0, 0]} />
+      <PillButton button="SELECT" position={[-0.016, 0, 0]} />
+      <PillButton button="START" position={[0.016, 0, 0]} />
     </group>
   )
 }

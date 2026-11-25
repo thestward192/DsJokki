@@ -648,3 +648,14 @@
 .os-player__controls .is-main {
   background: var(--os-accent) !important;
 }
+
+/* "B: VOLVER" se puede tocar (en celular la cruceta queda fuera del encuadre) */
+.os-header__back {
+  padding: 2px 4px !important;
+  margin: -2px -4px !important;
+  border: 1px solid transparent !important;
+}
+.os-header__back:hover,
+.os-header__back:focus-visible {
+  border-color: var(--os-dim) !important;
+}

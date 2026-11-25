@@ -4,6 +4,7 @@ import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from '@re
 import { BlendFunction } from 'postprocessing'
 import { Vector2 } from 'three'
 import { useAppStore, useQualityPreset } from '../store/useAppStore'
+import { useConsoleStore } from '../store/useConsoleStore'
 
 const aberrationOffset = new Vector2(0.0006, 0.0006)
 
@@ -17,6 +18,11 @@ export function Effects() {
   const preset = useQualityPreset()
   const isMobile = useAppStore((s) => s.isMobile)
   const quality = useAppStore((s) => s.quality)
+  const consoleOn = useConsoleStore((s) => s.state === 'on')
+
+  // Celular con la consola encendida: sin postprocesado. La cámara mira a la
+  // consola (casi sin neón a la vista) y así sobra GPU para el HTML 3D y el vídeo.
+  if (isMobile && consoleOn) return null
 
   const passes: ReactElement[] = [
     <Bloom
