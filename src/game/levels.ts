@@ -30,7 +30,8 @@ export const T = {
 } as const
 export type TileType = (typeof T)[keyof typeof T]
 
-export type Theme = 'rooftops' | 'neon'
+export type Theme = 'rooftops' | 'neon' | 'train'
+export type CarStyle = 'passenger' | 'container' | 'flat' | 'loco'
 export type EnemyKind = 'cloud' | 'umbrella'
 
 export interface LevelData {
@@ -43,6 +44,9 @@ export interface LevelData {
   enemies: { x: number; y: number; range: number; kind: EnemyKind }[]
   checkpoints: { x: number; y: number }[]
   goal: { x: number; y: number }
+  /** Nivel del tren: vagones (para pintarlos) y columnas donde se acerca un túnel */
+  cars: { x0: number; x1: number; top: number; style: CarStyle }[]
+  tunnels: number[]
 }
 
 export function build(cols: number, name: string, theme: Theme, draw: (api: ReturnType<typeof makeApi>) => void): LevelData {
@@ -60,6 +64,8 @@ function makeApi(cols: number) {
     enemies: [] as LevelData['enemies'],
     checkpoints: [] as LevelData['checkpoints'],
     goal: { x: cols - 4, y: 9 },
+    cars: [] as LevelData['cars'],
+    tunnels: [] as number[],
   }
   const set = (x: number, y: number, t: TileType) => {
     if (x >= 0 && x < cols && y >= 0 && y < ROWS) tiles[y * cols + x] = t
@@ -97,6 +103,15 @@ function makeApi(cols: number) {
     },
     beat(x0: number, x1: number, y: number, group: 'A' | 'B') {
       for (let x = x0; x <= x1; x++) set(x, y, group === 'A' ? T.BeatA : T.BeatB)
+    },
+    /** Vagón: macizo desde su techo hasta abajo (la última fila son las ruedas) */
+    car(x0: number, x1: number, top: number, style: CarStyle) {
+      for (let x = x0; x <= x1; x++) for (let y = top; y < ROWS; y++) set(x, y, T.Solid)
+      data.cars.push({ x0, x1, top, style })
+    },
+    /** Al llegar cerca de esta columna, se acerca la boca de un túnel (hay que agacharse) */
+    tunnel(col: number) {
+      data.tunnels.push(col)
     },
     sign(x0: number, x1: number, y: number) {
       for (let x = x0; x <= x1; x++) set(x, y, T.Flicker)
@@ -264,4 +279,66 @@ export const LEVEL2: LevelData = build(160, 'Calle de neones', 'neon', (L) => {
   L.goal(155, 7)
 })
 
-export const LEVELS: LevelData[] = [LEVEL1, LEVEL2]
+/*
+ * Nivel 3 — El último tren (7 notas, una en caja).
+ * Pamaru va sobre los techos de un tren nocturno: entre vagones hay huecos,
+ * el viento empuja hacia atrás a Pamaru cuando flota y se acercan bocas de
+ * túnel: en los contenedores (más altos) hay que AGACHARSE (▼ en el suelo).
+ * En los vagones de pasajeros (más bajos) cabe de pie.
+ */
+export const LEVEL3: LevelData = build(170, 'El último tren', 'train', (L) => {
+  L.start(2, 8)
+
+  L.car(0, 14, 8, 'passenger')
+
+  L.car(16, 27, 7, 'container')
+  L.note(22, 4)
+  L.umbrella(25, 6)
+  L.tunnel(20)
+
+  L.car(29, 42, 8, 'passenger')
+  L.enemy(40, 4, 3)
+  L.tunnel(38)
+
+  L.car(44, 58, 7, 'container')
+  L.box(50, 6, true)
+  L.tunnel(54)
+
+  L.car(61, 74, 8, 'passenger')
+  L.checkpoint(63, 7)
+  L.note(66, 4)
+  L.umbrella(70, 7)
+  L.tunnel(72)
+
+  L.car(76, 90, 9, 'flat')
+  L.block(80, 81, 7, 8)
+  L.block(86, 86, 8, 8)
+  L.note(81, 5)
+
+  L.car(92, 104, 7, 'container')
+  L.enemy(98, 3, 3)
+  L.tunnel(96)
+
+  L.car(107, 120, 8, 'passenger')
+  L.checkpoint(109, 7)
+  L.note(113, 2)
+  L.umbrella(117, 7)
+  L.tunnel(115)
+
+  L.car(122, 136, 7, 'container')
+  L.box(129, 6)
+  L.note(133, 4)
+  L.tunnel(128)
+  L.tunnel(134)
+
+  L.car(139, 152, 8, 'passenger')
+  L.enemy(146, 4, 3)
+  L.note(150, 6)
+  L.tunnel(147)
+
+  L.car(155, 169, 7, 'loco')
+  L.tunnel(160)
+  L.goal(165, 5)
+})
+
+export const LEVELS: LevelData[] = [LEVEL1, LEVEL2, LEVEL3]

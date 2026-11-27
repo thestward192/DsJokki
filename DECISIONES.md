@@ -530,3 +530,17 @@ Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritor
   - En la pantalla de inicio, **◀ ▶ eligen** entre los niveles desbloqueados (también con los botones táctiles).
   - **Récord por nivel**; el del nivel 1 conserva su clave de la fase 1.
 - **Siguientes fases**: nivel 3 (El último tren), jefe "El Gran Bajón" y el premio en ??? con las 21 notas.
+
+## Juego — Fase 3: nivel 3 "El último tren"
+
+- **Escenario**: techos de un tren nocturno, con vagones de pasajeros (ventanillas con luz y franja naranja), contenedores rojos y azules (más altos), una plataforma con cajas de madera y la locomotora con la meta.
+  - El paisaje **corre solo**: postes de telégrafo, cables y traviesas de la vía pasan aunque Pamaru esté quieto, para que se note que el tren avanza.
+  - Entre vagones hay huecos: si caes, pierdes un corazón y vuelves al último farolillo.
+- **Agacharse** (nuevo): ▼ **mantenido** en el suelo. Pamaru se aplasta (caja de choque de 20 a 11 px) y anda más despacio. El botón táctil ▼ ahora se puede mantener; un toque sigue haciendo el pisotón en el aire o soltando el eco inflado.
+- **Bocas de túnel**:
+  - Al acercarse a ciertas columnas, por la derecha llega un túnel (arco de ladrillo con franja amarilla y negra) a 165 px/s. Antes de entrar en pantalla, un **⚠ parpadea** en el borde a la altura del hueco.
+  - El hueco bajo el túnel es de **13 px sobre los vagones altos**: en los contenedores hay que agacharse; en los de pasajeros, más bajos, se cabe de pie. Saltar contra el túnel también hace daño.
+  - Al reaparecer en un farolillo, los túneles que quedaban por delante vuelven a salir.
+- **Viento**: mientras flota inflado en el tren, Pamaru retrocede un poco, así que los saltos largos cuestan más.
+- **Contenido**: 7 notas (una en caja), 2 farolillos, paraguas y nubes. En la pantalla de inicio, una pista: "¡Túneles! Mantén ▼ en el suelo para agacharte".
+- **Siguiente fase**: el jefe "El Gran Bajón" y el premio en ??? con las 21 notas.

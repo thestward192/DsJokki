@@ -37,6 +37,12 @@ const P = {
   bounce: 230,
   w: 14,
   h: 20,
+  /** Altura agachado: cabe bajo los túneles (hueco de 13 px) */
+  crouchH: 11,
+  crouchSpeed: 38,
+  /** Viento del tren: empuja hacia atrás a Pamaru mientras flota */
+  wind: 26,
+  tunnelSpeed: 165,
   invuln: 1.3,
   coyote: 0.08,
   jumpBuffer: 0.12,
@@ -132,6 +138,15 @@ export class Game {
   private jumpBuf = 0
   private hearts = 3
   private respawn = { x: 0, y: 0 }
+  private crouching = false
+  /** Altura actual de la caja de choque */
+  private get ph() {
+    return this.crouching ? P.crouchH : P.h
+  }
+
+  // Tren: bocas de túnel que se acercan (coordenadas del nivel) y cuáles ya salieron
+  private beams: { x: number; w: number; bottom: number }[] = []
+  private tunnelsFired: boolean[] = []
 
   // Mundo
   private enemies: Enemy[] = []
@@ -145,7 +160,7 @@ export class Game {
   private rain: { x: number; y: number; s: number }[] = []
 
   // Entrada: teclas físicas mantenidas + toques/clics con caducidad
-  private held = { left: false, right: false }
+  private held = { left: false, right: false, down: false }
   private keysDown = new Set<string>()
   private pulse = { left: 0, right: 0 }
   reducedMotion = false
@@ -164,8 +179,9 @@ export class Game {
     this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, i))
     this.lv = LEVELS[this.levelIndex]
     const neon = this.lv.theme === 'neon'
-    this.farCanvas = neon ? this.makeSkyline(0.4, '#1a1240', '#4a2a7a', 7, 60, 120) : this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
-    this.nearCanvas = neon ? this.makeSkyline(0.7, '#120c30', '#2a1a55', 29, 50, 110, true) : this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
+    const train = this.lv.theme === 'train'
+    this.farCanvas = train ? this.makeSkyline(0.25, '#141c44', '#28366e', 41, 90, 160) : neon ? this.makeSkyline(0.4, '#1a1240', '#4a2a7a', 7, 60, 120) : this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
+    this.nearCanvas = train ? this.makeSkyline(0.45, '#0d1230', '#1d2a5c', 53, 30, 70) : neon ? this.makeSkyline(0.7, '#120c30', '#2a1a55', 29, 50, 110, true) : this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
     this.reset(true)
     useGameStore.setState({ status: 'intro', levelIndex: this.levelIndex, levelCount: LEVELS.length, unlocked: loadUnlocked(), hasNext: false })
   }
@@ -257,7 +273,7 @@ export class Game {
   }
 
   /** Mantener izquierda/derecha (botones táctiles o teclas físicas) */
-  setHeld(dir: 'left' | 'right', on: boolean) {
+  setHeld(dir: 'left' | 'right' | 'down', on: boolean) {
     this.held[dir] = on
   }
 
@@ -285,6 +301,7 @@ export class Game {
       this.hearts = 3
       this.time = 0
       this.boxNotesGot = 0
+      this.tunnelsFired = lv.tunnels.map(() => false)
       this.scanDynamic()
       this.renderLevel()
     }
@@ -303,6 +320,7 @@ export class Game {
       t: Math.random() * 6,
     }))
     this.place(this.respawn.x, this.respawn.y)
+    this.resetTunnels()
     this.eco = null
     this.particles = []
     useGameStore.setState({
@@ -363,7 +381,9 @@ export class Game {
 
     const dir = (this.dirHeld('right') ? 1 : 0) - (this.dirHeld('left') ? 1 : 0)
     if (dir) this.face = dir as -1 | 1
-    const max = this.puffed ? P.puffSpeed : P.maxSpeed
+    // Agacharse: ▼ mantenido en el suelo (para pasar bajo los túneles)
+    this.crouching = this.onGround && !this.puffed && (this.held.down || this.keysDown.has('ArrowDown'))
+    const max = this.crouching ? P.crouchSpeed : this.puffed ? P.puffSpeed : P.maxSpeed
     if (dir) {
       const a = this.onGround ? P.accel : P.airAccel
       this.vx = Math.max(-max, Math.min(max, this.vx + dir * a * dt))
@@ -398,6 +418,8 @@ export class Game {
     if (this.puffed && this.vy > P.puffMaxFall) this.vy = P.puffMaxFall
     if (this.stomping) this.vy = Math.max(this.vy, P.stompSpeed)
 
+    // Viento del tren: flotando, Pamaru se queda atrás
+    if (this.lv.theme === 'train' && this.puffed) this.moveX(-P.wind * dt)
     this.moveX(this.vx * dt)
     const wasAir = !this.onGround
     const fallSpeed = this.vy
@@ -405,6 +427,7 @@ export class Game {
     if (this.onGround && wasAir) this.land(fallSpeed)
 
     this.checkSpikes()
+    this.updateTunnels(dt)
     this.updateEnemies(dt)
     this.updateEco(dt)
     this.collect()
@@ -439,7 +462,7 @@ export class Game {
   private moveX(dx: number) {
     this.x += dx
     const half = P.w / 2
-    const top = this.y - P.h + 1
+    const top = this.y - this.ph + 1
     const bottom = this.y - 1
     for (const cy of [Math.floor(top / TILE), Math.floor(bottom / TILE)]) {
       if (dx > 0) {
@@ -478,15 +501,52 @@ export class Game {
         }
       }
     } else {
-      const cy = Math.floor((this.y - P.h) / TILE)
+      const cy = Math.floor((this.y - this.ph) / TILE)
       for (let cx = left; cx <= right; cx++) {
         if (isSolid(tileAt(this.lv, this.tiles, cx, cy))) {
-          this.y = (cy + 1) * TILE + P.h
+          this.y = (cy + 1) * TILE + this.ph
           this.vy = 0
           return
         }
       }
     }
+  }
+
+/* ───────────── Túneles (nivel del tren) ───────────── */
+
+  /** Los túneles por delante del punto de reaparición vuelven a salir */
+  private resetTunnels() {
+    this.beams = []
+    this.lv.tunnels.forEach((col, i) => {
+      if (col * TILE > this.respawn.x - 40) this.tunnelsFired[i] = false
+    })
+  }
+
+  /** Hueco bajo la boca del túnel: el techo de los vagones más altos menos 13 px */
+  private tunnelBottom() {
+    const top = Math.min(...this.lv.cars.map((c) => c.top))
+    return top * TILE - 13
+  }
+
+  private updateTunnels(dt: number) {
+    const lv = this.lv
+    if (!lv.tunnels.length) return
+    // Sale una boca de túnel por la derecha al acercarse a su columna
+    lv.tunnels.forEach((col, i) => {
+      if (!this.tunnelsFired[i] && this.x > col * TILE - 130) {
+        this.tunnelsFired[i] = true
+        this.beams.push({ x: this.camX + VIEW_W + 70, w: 34, bottom: this.tunnelBottom() })
+      }
+    })
+    for (const b of this.beams) {
+      b.x -= P.tunnelSpeed * dt
+      const top = this.y - this.ph
+      if (this.invuln <= 0 && this.x + P.w / 2 > b.x && this.x - P.w / 2 < b.x + b.w && top < b.bottom) {
+        this.damage(false)
+        this.vx = -120
+      }
+    }
+    this.beams = this.beams.filter((b) => b.x + b.w > this.camX - 40)
   }
 
 /* ───────────── Casillas que cambian ───────────── */
@@ -619,7 +679,7 @@ export class Game {
       const ey = this.enemyCenterY(e)
       // Choque con Pamaru
       const dx = Math.abs(this.x - e.x)
-      const dy = this.y - P.h / 2 - ey
+      const dy = this.y - this.ph / 2 - ey
       if (dx < 13 && Math.abs(dy) < 14) {
         const fromAbove = this.vy > 0 && this.y < ey + 2
         if (fromAbove || this.stomping) {
@@ -697,7 +757,7 @@ export class Game {
 
   private collect() {
     for (const n of this.notes) {
-      if (!n.got && Math.abs(n.x - this.x) < 12 && Math.abs(n.y - (this.y - P.h / 2)) < 16) {
+      if (!n.got && Math.abs(n.x - this.x) < 12 && Math.abs(n.y - (this.y - this.ph / 2)) < 16) {
         n.got = true
         gameSfx.note()
         this.sparkle(n.x, n.y)
@@ -714,7 +774,7 @@ export class Game {
     const g = this.lv.goal
     const gx = (g.x + 0.5) * TILE
     const gy = (g.y + 0.5) * TILE
-    if (Math.abs(gx - this.x) < 14 && Math.abs(gy - (this.y - P.h / 2)) < 18) this.win()
+    if (Math.abs(gx - this.x) < 14 && Math.abs(gy - (this.y - this.ph / 2)) < 18) this.win()
   }
 
   private damage(fell: boolean) {
@@ -728,7 +788,10 @@ export class Game {
       return
     }
     this.invuln = P.invuln
-    if (fell) this.place(this.respawn.x, this.respawn.y)
+    if (fell) {
+      this.place(this.respawn.x, this.respawn.y)
+      this.resetTunnels()
+    }
     this.shake = this.reducedMotion ? 0 : 0.2
     this.hud()
   }
@@ -832,6 +895,7 @@ export class Game {
     const t = this.tiles[cy * this.lv.cols + cx]
     const x = cx * TILE
     const y = cy * TILE
+    if (t === T.Solid && this.lv.theme === 'train') return this.paintCar(g, cx, cy, x, y)
     if (t === T.Solid) {
       const above = tileAt(this.lv, this.tiles, cx, cy - 1)
       const isTop = !isSolid(above)
@@ -886,6 +950,76 @@ export class Game {
     }
   }
 
+/** Vagones del tren: techo, carrocería según el tipo, cajas encima y ruedas abajo. */
+  private paintCar(g: CanvasRenderingContext2D, cx: number, cy: number, x: number, y: number) {
+    const car = this.lv.cars.find((c) => cx >= c.x0 && cx <= c.x1)
+    // Bajo el chasis: bogies y ruedas
+    if (cy === ROWS - 1) {
+      g.fillStyle = '#1b1f30'
+      g.fillRect(x, y, TILE, 6)
+      if ((cx - (car?.x0 ?? 0)) % 3 !== 1) {
+        g.fillStyle = '#5a6070'
+        g.beginPath()
+        g.arc(x + 8, y + 9, 5, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = '#c9cdd3'
+        g.fillRect(x + 7, y + 8, 2, 2)
+      }
+      return
+    }
+    if (!car) return
+    // Cajas de madera sobre la plataforma
+    if (cy < car.top) {
+      g.fillStyle = '#8a5a34'
+      g.fillRect(x, y, TILE, TILE)
+      g.fillStyle = '#b07a48'
+      g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2)
+      g.fillStyle = '#8a5a34'
+      g.fillRect(x + 1, y + 7, TILE - 2, 2)
+      return
+    }
+    const roof = cy === car.top
+    const edge = cx === car.x0 || cx === car.x1
+    const body = { passenger: '#f4efe2', container: (car.x0 % 2 ? '#3d6fd8' : '#c8322a'), flat: '#6b4a33', loco: '#e8642c' }[car.style]
+    g.fillStyle = body
+    g.fillRect(x, y, TILE, TILE)
+    if (car.style === 'passenger') {
+      if (cy === car.top + 1) {
+        // Ventanillas con luz
+        g.fillStyle = '#16204a'
+        g.fillRect(x + 3, y + 3, 10, 8)
+        g.fillStyle = (cx * 5) % 3 === 0 ? '#ffc86b' : '#2a3a7a'
+        g.fillRect(x + 4, y + 4, 8, 6)
+      }
+      if (cy === car.top + 2) {
+        g.fillStyle = '#e8642c'
+        g.fillRect(x, y + 4, TILE, 4)
+      }
+    } else if (car.style === 'container') {
+      g.fillStyle = 'rgba(0,0,0,0.25)'
+      for (let i = 2; i < TILE; i += 4) g.fillRect(x + i, y, 1, TILE)
+    } else if (car.style === 'loco') {
+      if (cy === car.top + 1 && cx >= car.x1 - 2) {
+        g.fillStyle = '#9cc9ff'
+        g.fillRect(x + 2, y + 3, 12, 8)
+      }
+      if (cy === car.top + 3) {
+        g.fillStyle = '#f4f7ff'
+        g.fillRect(x, y + 2, TILE, 3)
+      }
+    }
+    if (roof) {
+      g.fillStyle = car.style === 'flat' ? '#4a3322' : '#8e949c'
+      g.fillRect(x, y, TILE, 3)
+      g.fillStyle = '#c9cdd3'
+      g.fillRect(x, y, TILE, 1)
+    }
+    if (edge) {
+      g.fillStyle = 'rgba(0,0,0,0.35)'
+      g.fillRect(cx === car.x0 ? x : x + TILE - 2, y, 2, TILE)
+    }
+  }
+
   /** Silueta de ciudad que se repite (fondo con parallax). */
   private makeSkyline(heightK: number, color: string, lit: string, seed: number, minW: number, maxW: number, signs = false) {
     const c = document.createElement('canvas')
@@ -929,6 +1063,7 @@ export class Game {
     // Cielo
     const sky = g.createLinearGradient(0, 0, 0, VIEW_H)
     const neon = this.lv.theme === 'neon'
+    const train = this.lv.theme === 'train'
     sky.addColorStop(0, neon ? '#0d0726' : '#070b1f')
     sky.addColorStop(1, neon ? '#4a1f6b' : '#24357a')
     g.fillStyle = sky
@@ -943,11 +1078,14 @@ export class Game {
       [this.farCanvas, 0.15],
       [this.nearCanvas, 0.4],
     ] as const) {
-      const off = -((cam * k) % 512)
+      // En el tren el paisaje corre solo (el tren avanza aunque Pamaru esté quieto)
+      const run = train ? this.clock * (k < 0.3 ? 30 : 140) : 0
+      const off = -((cam * k + run) % 512)
       g.drawImage(img, Math.round(off), 0)
       g.drawImage(img, Math.round(off) + 512, 0)
     }
 
+    if (train) this.drawTrainBackdrop(g)
     // Nivel: solo el trozo visible
     g.drawImage(this.levelCanvas, cam, 0, VIEW_W, VIEW_H, sh, 0, VIEW_W, VIEW_H)
 
@@ -999,6 +1137,7 @@ export class Game {
     }
     // Pamaru (parpadea si es invulnerable)
     if (!(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0)) this.drawPamaru(g, ox)
+    if (this.beams.length) this.drawTunnels(g, ox)
     // Partículas
     for (const p of this.particles) {
       g.globalAlpha = Math.max(0, p.life / p.max)
@@ -1016,6 +1155,52 @@ export class Game {
     g.stroke()
   }
 
+/** Postes de telégrafo pasando rápido y la vía bajo el tren. */
+  private drawTrainBackdrop(g: CanvasRenderingContext2D) {
+    const run = this.clock * 300
+    g.fillStyle = '#0b1026'
+    for (let i = 0; i < 3; i++) {
+      const px = Math.round(VIEW_W - ((run + i * 120) % (VIEW_W + 120)))
+      g.fillRect(px, 40, 3, VIEW_H - 40)
+      g.fillRect(px - 8, 46, 19, 2)
+    }
+    // Cables entre postes
+    g.fillStyle = 'rgba(11,16,38,0.6)'
+    g.fillRect(0, 50, VIEW_W, 1)
+    // Vía: traviesas que pasan
+    g.fillStyle = '#2b2b3d'
+    g.fillRect(0, VIEW_H - 4, VIEW_W, 4)
+    g.fillStyle = '#5a4a3a'
+    for (let i = 0; i < VIEW_W + 16; i += 12) g.fillRect(Math.round(i - (run % 12)), VIEW_H - 3, 6, 3)
+  }
+
+  /** Bocas de túnel: arco de ladrillo oscuro con franja de aviso; ⚠ antes de entrar en pantalla. */
+  private drawTunnels(g: CanvasRenderingContext2D, ox: number) {
+    for (const b of this.beams) {
+      const x = Math.round(b.x + ox)
+      if (x > VIEW_W) {
+        // Aviso en el borde derecho, a la altura del hueco
+        if (Math.floor(this.clock * 8) % 2 === 0) {
+          g.fillStyle = '#ffc86b'
+          g.fillRect(VIEW_W - 12, b.bottom - 14, 8, 10)
+          g.fillStyle = '#0b1026'
+          g.fillRect(VIEW_W - 9, b.bottom - 12, 2, 4)
+          g.fillRect(VIEW_W - 9, b.bottom - 7, 2, 2)
+        }
+        continue
+      }
+      g.fillStyle = '#2a1f2e'
+      g.fillRect(x, 0, b.w, b.bottom)
+      g.fillStyle = '#3d2c3e'
+      for (let yy = 0; yy < b.bottom - 6; yy += 6) for (let xx = (yy / 6) % 2 ? 0 : 4; xx < b.w; xx += 9) g.fillRect(x + xx, yy, 7, 4)
+      // Franja de aviso amarilla y negra en el borde inferior
+      for (let xx = 0; xx < b.w; xx += 6) {
+        g.fillStyle = (xx / 6) % 2 ? '#0b1026' : '#ffc86b'
+        g.fillRect(x + xx, b.bottom - 5, 6, 5)
+      }
+    }
+  }
+
   /** Igual que JokkiCat.draw de jokki-cat.js, pero con las cabezas en caché. */
   private drawPamaru(g: CanvasRenderingContext2D, ox: number) {
     const S = this.sprites
@@ -1031,6 +1216,10 @@ export class Game {
     if (this.puffed) {
       sx *= 1.22
       sy *= 1.22
+    }
+    if (this.crouching) {
+      sx = 1.15
+      sy = 0.6
     }
     const face = Math.abs(this.vx) > 5 ? this.face : 0
     const head = S.head[face + 1][this.blink > 0 ? 1 : 0]

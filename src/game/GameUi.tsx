@@ -102,6 +102,7 @@ export function GameMessage() {
             NIVEL {levelIndex + 1} · {level}
           </p>
           {levelIndex === 1 && <p className="game-msg__small">{copy.juego.rhythm}</p>}
+          {levelIndex === 2 && <p className="game-msg__small">{copy.juego.crouch}</p>}
           <p className="os-blink">{copy.juego.intro}</p>
           {Math.min(unlocked, levelCount) > 1 && <p className="game-msg__small">{copy.juego.pick}</p>}
           {best && (
@@ -145,7 +146,7 @@ export function GameControls({ compact = false }: { compact?: boolean }) {
     onPointerCancel: () => game.setHeld(dir, false),
     onLostPointerCapture: () => game.setHeld(dir, false),
   })
-  const tap = (b: 'A' | 'down' | 'START') => ({
+  const tap = (b: 'A' | 'START') => ({
     onPointerDown: (e: RPointerEvent) => {
       e.preventDefault()
       game.press(b)
@@ -157,7 +158,18 @@ export function GameControls({ compact = false }: { compact?: boolean }) {
         <button aria-label="Izquierda" {...hold('left')}>
           ◀
         </button>
-        <button aria-label="Pisotón / soltar eco" {...tap('down')}>
+        <button
+          aria-label="Agacharse / pisotón / soltar eco"
+          onPointerDown={(e) => {
+            e.preventDefault()
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+            game.press('down')
+            game.setHeld('down', true)
+          }}
+          onPointerUp={() => game.setHeld('down', false)}
+          onPointerCancel={() => game.setHeld('down', false)}
+          onLostPointerCapture={() => game.setHeld('down', false)}
+        >
           ▼
         </button>
         <button aria-label="Derecha" {...hold('right')}>
