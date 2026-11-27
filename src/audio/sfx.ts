@@ -114,3 +114,48 @@ export const sfx = {
     tone(1567.98, notes.length * 0.09, 0.4, 'triangle', 0.06)
   },
 }
+
+/** Sonidos del juego de Pamaru (8-bit, originales). */
+export const gameSfx = {
+  jump() {
+    const a = audio()
+    if (!a) return
+    tone(392, 0, 0.06, 'square', 0.04)
+    tone(587.33, 0.04, 0.08, 'square', 0.035)
+  },
+  puff() {
+    tone(220, 0, 0.08, 'triangle', 0.05)
+    noise(0, 0.08, 1200, 0.03)
+  },
+  eco() {
+    tone(880, 0, 0.05, 'square', 0.035)
+    tone(660, 0.04, 0.05, 'square', 0.035)
+    noise(0, 0.15, 2500, 0.04)
+  },
+  stomp() {
+    tone(110, 0, 0.12, 'square', 0.06)
+    noise(0, 0.12, 400, 0.08)
+  },
+  note() {
+    tone(1046.5, 0, 0.06, 'square', 0.04)
+    tone(1567.98, 0.05, 0.12, 'square', 0.04)
+  },
+  hurt() {
+    tone(330, 0, 0.08, 'sawtooth', 0.05)
+    tone(220, 0.07, 0.14, 'sawtooth', 0.05)
+  },
+  poof() {
+    noise(0, 0.18, 900, 0.07)
+    tone(523.25, 0, 0.05, 'triangle', 0.04)
+  },
+  checkpoint() {
+    ;[523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.06, 0.1, 'triangle', 0.05))
+  },
+  win() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5]
+    notes.forEach((f, i) => tone(f, i * 0.09, 0.14, 'square', 0.045))
+  },
+  lose() {
+    ;[392, 349.23, 329.63, 261.63].forEach((f, i) => tone(f, i * 0.14, 0.2, 'triangle', 0.05))
+  },
+}

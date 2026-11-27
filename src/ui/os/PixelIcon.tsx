@@ -138,6 +138,21 @@ export const ICONS: Record<string, string[]> = {
     '.kkkkkkkkkk.',
     '............',
   ],
+  // Pamaru (app JUEGO): la cabecita con orejas
+  juego: [
+    '.k........k.',
+    '.kck....kck.',
+    '.kcck..kcck.',
+    'kccckkkkccck',
+    'kcwwwwwwwwck',
+    'kwwkwwwwkwwk',
+    'kwwkwwwwkwwk',
+    'kwwwwwwwwwwk',
+    'kcwwwwwwwwck',
+    '.kcccccccck.',
+    '..kkkkkkkk..',
+    '............',
+  ],
   // Sobre (redes)
   redes: [
     '............',

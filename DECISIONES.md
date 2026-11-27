@@ -482,3 +482,32 @@ Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritor
   - Medido en el navegador de pruebas: unas **17 veces menos redibujados** que en la vista de la habitación.
   - El monitor de calidad se pausa mientras tanto, para que no baje la calidad creyendo que el aparato va lento.
   - Esto también es la base para el juego: mientras se juegue, la GPU queda libre.
+
+---
+
+## Juego "PAMARU · Rumbo a Tokio" — Fase 1 (propuesta aprobada por el cliente)
+
+- **Dónde**: la app **JUEGO** sustituye a FOTOS, cuyo contenido seguía pendiente, en la cuadrícula de JOKKI OS. El icono es la cabeza de Pamaru.
+  - **Pantalla de arriba**: el juego.
+  - **Pantalla de abajo**: corazones, notas y tiempo; mensajes (empezar, pausa, derrota, victoria); botones ❚❚ pausa, ⛶ pantalla completa y (B) VOLVER; y mandos táctiles ◀ ▼ ▶ A.
+- **Personaje**: Pamaru, el sprite y las animaciones del archivo `jokki-cat.js` del cliente (squash & stretch, parpadeo, pies, inflarse hasta 4 veces), portado a `src/game/sprites.ts` y `Game.ts`.
+- **Controles**:
+  - Mover con ◀ ▶.
+  - **A / Z / Enter / ↑**: saltar; en el aire, inflarse y flotar.
+  - **▼**: pisotón en el aire, que aplasta y rompe cajas; inflado, suelta el aire como una **onda de eco** que aturde a las nubes y rompe cajas.
+  - **Espacio (START)**: pausa. **B / Esc**: salir, o cerrar la pantalla completa.
+  - Hay "coyote time" y salto guardado (unos milisegundos de margen) para que con el dedo sea justo.
+- **Nivel 1 — Tejados bajo la lluvia** (`src/game/level1.ts`, 152 casillas):
+  - Tejados con fachadas iluminadas, aparatos de aire (cornisas que se atraviesan desde abajo), antenas rotas (pinchos), cajas, pozos y "nubes de bajón" que patrullan.
+  - **7 notas**: una dentro de una caja y otras en saltos arriesgados. Dos farolillos de control y la **pieza del billete** como meta.
+- **Dificultad**: 3 corazones; los farolillos guardan la posición pero **no curan**. Caer al vacío o chocar con una nube resta un corazón. Con 0, "¡Bajón total!" y se empieza de nuevo. Se guarda el **récord** (más notas y, a igualdad, menos tiempo).
+- **Pantalla completa** (`GameFullscreen.tsx`): capa fija sobre toda la página que pide la Fullscreen API del navegador y, si se puede, gira a horizontal (Android). En iPhone, que no deja poner un elemento a pantalla completa, se queda la capa fija.
+  - En móvil horizontal: cruceta a la izquierda, juego en el centro y A a la derecha.
+  - En vertical: mandos debajo. En escritorio, ayuda de teclas.
+- **Rendimiento**:
+  - Resolución interna **256×192** ampliada con `image-rendering: pixelated`.
+  - Fondo y nivel pintados **una vez** en canvas aparte (cada frame solo se copia el trozo visible). Las 6 cabezas de Pamaru, en caché.
+  - Paso fijo de 60 Hz con acumulador. El bucle **solo corre con el juego a la vista** (se para al salir) y se pausa al cambiar de pestaña.
+  - Mientras se juega, el 3D sigue en reposo: las teclas y los toques del juego no lo despiertan y los botones 3D no se animan. **A pantalla completa el 3D no se redibuja nada.**
+- **Música durante el juego**: Spotify sigue en su barra. En escritorio, YouTube pasa a la miniatura de la esquina, porque la pantalla de arriba es del juego. En celular, YouTube se pausa al entrar (no cabe y no puede sonar oculto).
+- **Siguientes fases**: nivel 2 (Calle de neones, con plataformas al ritmo), nivel 3 (El último tren), jefe "El Gran Bajón" y premio en ??? con las 21 notas.

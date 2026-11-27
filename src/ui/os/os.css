@@ -747,3 +747,122 @@
   opacity: 0.45;
   text-decoration: line-through;
 }
+
+/* ───────────── JUEGO (Pamaru) ───────────── */
+.game-canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.game-canvas--top {
+  width: 320px;
+  height: 240px;
+}
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.game-panel__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.game-btn {
+  min-width: 26px;
+  height: 20px;
+  padding: 0 5px !important;
+  border: 1px solid var(--os-dim) !important;
+  color: var(--os-fg);
+  font-size: var(--os-fs-small);
+  text-align: center !important;
+  line-height: 1;
+}
+.game-btn:disabled {
+  opacity: 0.35;
+}
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 6px;
+  background: var(--os-box);
+  border: 2px solid var(--os-border);
+  font-size: var(--os-fs-small);
+}
+.game-hud__hearts {
+  display: inline-flex;
+  gap: 3px;
+}
+.game-hud__hearts i {
+  width: 11px;
+  height: 10px;
+  background: #3a2440;
+  clip-path: polygon(50% 100%, 0 40%, 0 15%, 15% 0, 35% 0, 50% 18%, 65% 0, 85% 0, 100% 15%, 100% 40%);
+}
+.game-hud__hearts i.is-full {
+  background: #ff4fa3;
+}
+.game-panel__msg {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.game-msg {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--os-fs-small);
+}
+.game-msg__title {
+  color: var(--os-accent);
+  font-size: var(--os-fs);
+}
+.game-msg__small {
+  color: var(--os-dim);
+}
+.game-pad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-pad button {
+  display: grid !important;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  border: 2px solid var(--os-fg) !important;
+  background: rgba(11, 16, 38, 0.8) !important;
+  color: var(--os-fg);
+  text-align: center !important;
+  touch-action: none;
+}
+.game-pad button:active {
+  background: var(--os-accent) !important;
+}
+.game-pad__dir {
+  display: flex;
+  gap: 6px;
+}
+.game-pad .game-pad__a {
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 50%;
+  background: var(--os-accent) !important;
+  font-size: calc(var(--os-fs) * 1.2);
+}
+.game-pad.is-compact button {
+  height: 36px;
+}
+.game-pad.is-compact .game-pad__a {
+  background: var(--os-accent) !important;
+  width: 46px !important;
+  height: 46px !important;
+}

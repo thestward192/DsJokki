@@ -1,0 +1,829 @@
+import { gameSfx } from '../audio/sfx'
+import { getSprites, HEAD_H, HEAD_W, type Sprites } from './sprites'
+import { LEVEL1, ROWS, T, TILE, type LevelData } from './level1'
+import { loadBest, saveBest, useGameStore } from './useGameStore'
+
+/*
+ * PAMARU · Rumbo a Tokio — motor del juego (canvas 2D, sin dependencias).
+ *
+ * Rendimiento:
+ *  - Resolución interna 256×192 (la de una portátil clásica); se amplía con
+ *    CSS y `image-rendering: pixelated`, así que dibujar es muy barato.
+ *  - Fondo y nivel se pintan UNA vez en canvas aparte; cada frame solo se
+ *    copia el trozo visible con drawImage.
+ *  - Paso fijo de 60 Hz con acumulador: la física va igual en un móvil lento
+ *    y en un PC rápido (si el móvil no llega, se salta dibujado, no física).
+ *  - El bucle solo corre mientras el juego está a la vista.
+ */
+
+export const VIEW_W = 256
+export const VIEW_H = 192
+const STEP = 1 / 60
+
+const P = {
+  accel: 900,
+  airAccel: 600,
+  maxSpeed: 78,
+  friction: 1100,
+  gravity: 560,
+  jumpSpeed: 205,
+  puffGravity: 160,
+  puffBoost: 82,
+  puffMaxFall: 28,
+  puffSpeed: 58,
+  maxPuffs: 4,
+  stompSpeed: 380,
+  bounce: 230,
+  w: 14,
+  h: 20,
+  invuln: 1.3,
+  coyote: 0.08,
+  jumpBuffer: 0.12,
+}
+
+type Button = 'up' | 'down' | 'left' | 'right' | 'A' | 'B' | 'X' | 'Y' | 'START' | 'SELECT'
+
+interface Enemy {
+  x: number
+  y: number
+  x0: number
+  range: number
+  dir: number
+  alive: boolean
+  t: number
+}
+
+interface Note {
+  x: number
+  y: number
+  got: boolean
+}
+
+interface Particle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  max: number
+  color: string
+}
+
+const tileAt = (lv: LevelData, tiles: Uint8Array, cx: number, cy: number) => {
+  if (cx < 0 || cx >= lv.cols) return T.Solid // paredes invisibles a los lados
+  if (cy < 0 || cy >= ROWS) return T.Empty
+  return tiles[cy * lv.cols + cx]
+}
+const isSolid = (t: number) => t === T.Solid || t === T.Box || t === T.BoxNote
+
+export class Game {
+  private lv: LevelData = LEVEL1
+  private tiles = new Uint8Array(LEVEL1.tiles)
+  private sprites: Sprites
+  private levelCanvas: HTMLCanvasElement
+  private farCanvas: HTMLCanvasElement
+  private nearCanvas: HTMLCanvasElement
+  private canvases: HTMLCanvasElement[] = []
+  private ctx: CanvasRenderingContext2D | null = null
+  private raf = 0
+  private last = 0
+  private acc = 0
+  private running = false
+
+  // Jugador
+  private x = 0
+  private y = 0
+  private vx = 0
+  private vy = 0
+  private onGround = false
+  private face: -1 | 0 | 1 = 1
+  private puffed = false
+  private puffs = 0
+  private stomping = false
+  private squash = 0
+  private walkTime = 0
+  private blink = 0
+  private time = 0
+  private invuln = 0
+  private coyote = 0
+  private jumpBuf = 0
+  private hearts = 3
+  private respawn = { x: 0, y: 0 }
+
+  // Mundo
+  private enemies: Enemy[] = []
+  private notes: Note[] = []
+  private checkpoints: { x: number; y: number; on: boolean }[] = []
+  private eco: { x: number; y: number; dir: number; life: number } | null = null
+  private particles: Particle[] = []
+  private camX = 0
+  private shake = 0
+  private clock = 0
+  private rain: { x: number; y: number; s: number }[] = []
+
+  // Entrada: teclas físicas mantenidas + toques/clics con caducidad
+  private held = { left: false, right: false }
+  private keysDown = new Set<string>()
+  private pulse = { left: 0, right: 0 }
+  reducedMotion = false
+
+  constructor() {
+    this.sprites = getSprites()
+    this.levelCanvas = document.createElement('canvas')
+    this.farCanvas = this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
+    this.nearCanvas = this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
+    for (let i = 0; i < 48; i++) this.rain.push({ x: Math.random() * VIEW_W, y: Math.random() * VIEW_H, s: 0.6 + Math.random() * 0.6 })
+    this.reset(true)
+  }
+
+  /* ───────────── Ciclo de vida ───────────── */
+
+  /** Dibuja en este canvas (la pantalla de la consola o la pantalla completa). */
+  attach(canvas: HTMLCanvasElement) {
+    this.canvases.push(canvas)
+    this.useCanvas(canvas)
+    return () => {
+      this.canvases = this.canvases.filter((c) => c !== canvas)
+      const prev = this.canvases[this.canvases.length - 1]
+      if (prev) this.useCanvas(prev)
+      else {
+        // Ya no se ve en ningún sitio: se detiene el bucle (cero coste)
+        this.ctx = null
+        this.halt()
+      }
+    }
+  }
+
+  private useCanvas(canvas: HTMLCanvasElement) {
+    canvas.width = VIEW_W
+    canvas.height = VIEW_H
+    this.ctx = canvas.getContext('2d', { alpha: false })
+    if (this.ctx) this.ctx.imageSmoothingEnabled = false
+    this.draw()
+  }
+
+  run() {
+    if (this.running) return
+    this.running = true
+    this.last = performance.now()
+    const loop = (now: number) => {
+      if (!this.running) return
+      const dt = Math.min(0.1, (now - this.last) / 1000)
+      this.last = now
+      this.acc += dt
+      let steps = 0
+      while (this.acc >= STEP && steps < 5) {
+        this.update(STEP)
+        this.acc -= STEP
+        steps++
+      }
+      if (steps === 5) this.acc = 0
+      this.draw()
+      this.raf = requestAnimationFrame(loop)
+    }
+    this.raf = requestAnimationFrame(loop)
+  }
+
+  halt() {
+    this.running = false
+    cancelAnimationFrame(this.raf)
+    this.held.left = this.held.right = false
+    this.keysDown.clear()
+    if (useGameStore.getState().status === 'playing') this.setStatus('paused')
+  }
+
+  /* ───────────── Entrada ───────────── */
+
+  /** Botón pulsado (consola, teclado vía bus, botones táctiles) */
+  press(b: Button) {
+    const status = useGameStore.getState().status
+    if (b === 'START') {
+      if (status === 'playing') this.setStatus('paused')
+      else if (status === 'paused') this.setStatus('playing')
+      return
+    }
+    if (status !== 'playing') {
+      if (b === 'A') {
+        if (status === 'gameover' || status === 'won') this.reset(true)
+        this.setStatus('playing')
+      }
+      return
+    }
+    if (b === 'A' || b === 'up') this.jumpBuf = P.jumpBuffer
+    else if (b === 'down') this.action()
+    else if (b === 'left' || b === 'right') this.pulse[b] = 0.18
+  }
+
+  /** Mantener izquierda/derecha (botones táctiles o teclas físicas) */
+  setHeld(dir: 'left' | 'right', on: boolean) {
+    this.held[dir] = on
+  }
+
+  keyDown(key: string) {
+    this.keysDown.add(key)
+  }
+  keyUp(key: string) {
+    this.keysDown.delete(key)
+  }
+
+  private dirHeld(dir: 'left' | 'right') {
+    const key = dir === 'left' ? 'ArrowLeft' : 'ArrowRight'
+    return this.held[dir] || this.keysDown.has(key) || this.pulse[dir] > 0
+  }
+
+  /* ───────────── Partida ───────────── */
+
+  reset(full: boolean) {
+    const lv = this.lv
+    if (full) {
+      this.tiles = new Uint8Array(lv.tiles)
+      this.notes = lv.notes.map((n) => ({ x: (n.x + 0.5) * TILE, y: (n.y + 0.5) * TILE, got: false }))
+      this.checkpoints = lv.checkpoints.map((c) => ({ x: (c.x + 0.5) * TILE, y: (c.y + 1) * TILE, on: false }))
+      this.respawn = { x: (lv.start.x + 0.5) * TILE, y: lv.start.y * TILE }
+      this.hearts = 3
+      this.time = 0
+      this.renderLevel()
+    }
+    this.enemies = lv.enemies.map((e) => ({ x: (e.x + 0.5) * TILE, y: (e.y + 0.5) * TILE, x0: (e.x + 0.5) * TILE, range: e.range * TILE, dir: 1, alive: true, t: Math.random() * 6 }))
+    this.place(this.respawn.x, this.respawn.y)
+    this.eco = null
+    this.particles = []
+    useGameStore.setState({
+      level: lv.name,
+      hearts: this.hearts,
+      notes: this.notes.filter((n) => n.got).length + this.boxNotesGot,
+      totalNotes: this.notes.length + this.boxNoteTotal(),
+      time: Math.floor(this.time),
+      best: loadBest(),
+    })
+  }
+
+  private boxNotesGot = 0
+  private boxNoteTotal() {
+    return this.lv.tiles.reduce((n, t) => n + (t === T.BoxNote ? 1 : 0), 0)
+  }
+
+  private place(x: number, y: number) {
+    this.x = x
+    this.y = y
+    this.vx = this.vy = 0
+    this.onGround = false
+    this.puffed = false
+    this.puffs = 0
+    this.stomping = false
+    this.camX = Math.max(0, Math.min(this.lv.cols * TILE - VIEW_W, x - VIEW_W * 0.4))
+  }
+
+  private setStatus(status: ReturnType<typeof useGameStore.getState>['status']) {
+    useGameStore.setState({ status })
+  }
+
+  private hud() {
+    const s = useGameStore.getState()
+    const notes = this.notes.filter((n) => n.got).length + this.boxNotesGot
+    const time = Math.floor(this.time)
+    if (s.hearts !== this.hearts || s.notes !== notes || s.time !== time) useGameStore.setState({ hearts: this.hearts, notes, time })
+  }
+
+  /* ───────────── Física ───────────── */
+
+  private update(dt: number) {
+    this.clock += dt
+    // Lluvia y partículas siguen aunque esté en pausa (se ve vivo)
+    for (const r of this.rain) {
+      r.y += 260 * r.s * dt
+      r.x -= 40 * r.s * dt
+      if (r.y > VIEW_H) {
+        r.y = -6
+        r.x = Math.random() * (VIEW_W + 40)
+      }
+    }
+    if (useGameStore.getState().status !== 'playing') return
+    this.time += dt
+    this.pulse.left = Math.max(0, this.pulse.left - dt)
+    this.pulse.right = Math.max(0, this.pulse.right - dt)
+
+    const dir = (this.dirHeld('right') ? 1 : 0) - (this.dirHeld('left') ? 1 : 0)
+    if (dir) this.face = dir as -1 | 1
+    const max = this.puffed ? P.puffSpeed : P.maxSpeed
+    if (dir) {
+      const a = this.onGround ? P.accel : P.airAccel
+      this.vx = Math.max(-max, Math.min(max, this.vx + dir * a * dt))
+    } else if (this.onGround) {
+      const f = P.friction * dt
+      this.vx = Math.abs(this.vx) <= f ? 0 : this.vx - Math.sign(this.vx) * f
+    }
+    if (dir && this.onGround) this.walkTime += dt
+
+    // Salto (con "coyote time" y salto guardado: más justo con el dedo)
+    this.coyote = this.onGround ? P.coyote : Math.max(0, this.coyote - dt)
+    if (this.jumpBuf > 0) {
+      this.jumpBuf -= dt
+      if (this.coyote > 0) {
+        this.vy = -P.jumpSpeed
+        this.onGround = false
+        this.coyote = 0
+        this.jumpBuf = 0
+        gameSfx.jump()
+      } else if (!this.stomping && this.puffs < P.maxPuffs) {
+        this.puffed = true
+        this.vy = -P.puffBoost
+        this.puffs++
+        this.jumpBuf = 0
+        gameSfx.puff()
+      }
+    }
+
+    // Gravedad
+    const g = this.stomping ? P.gravity * 1.5 : this.puffed ? P.puffGravity : P.gravity
+    this.vy += g * dt
+    if (this.puffed && this.vy > P.puffMaxFall) this.vy = P.puffMaxFall
+    if (this.stomping) this.vy = Math.max(this.vy, P.stompSpeed)
+
+    this.moveX(this.vx * dt)
+    const wasAir = !this.onGround
+    const fallSpeed = this.vy
+    this.moveY(this.vy * dt)
+    if (this.onGround && wasAir) this.land(fallSpeed)
+
+    this.checkSpikes()
+    this.updateEnemies(dt)
+    this.updateEco(dt)
+    this.collect()
+
+    // Caída al vacío
+    if (this.y > VIEW_H + 40) {
+      this.damage(true)
+    }
+
+    // Temporizadores
+    if (this.squash > 0) this.squash -= dt
+    if (this.invuln > 0) this.invuln -= dt
+    if (this.shake > 0) this.shake -= dt
+    this.blink -= dt
+    if (this.blink < -3) this.blink = 0.12
+    for (const p of this.particles) {
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      p.vy += 300 * dt
+      p.life -= dt
+    }
+    this.particles = this.particles.filter((p) => p.life > 0)
+
+    // Cámara con un poco de anticipación hacia donde mira
+    const target = this.x - VIEW_W * 0.42 + this.face * 24
+    this.camX += (target - this.camX) * Math.min(1, dt * 5)
+    this.camX = Math.max(0, Math.min(this.lv.cols * TILE - VIEW_W, this.camX))
+
+    this.hud()
+  }
+
+  private moveX(dx: number) {
+    this.x += dx
+    const half = P.w / 2
+    const top = this.y - P.h + 1
+    const bottom = this.y - 1
+    for (const cy of [Math.floor(top / TILE), Math.floor(bottom / TILE)]) {
+      if (dx > 0) {
+        const cx = Math.floor((this.x + half) / TILE)
+        if (isSolid(tileAt(this.lv, this.tiles, cx, cy))) {
+          this.x = cx * TILE - half - 0.01
+          this.vx = 0
+        }
+      } else if (dx < 0) {
+        const cx = Math.floor((this.x - half) / TILE)
+        if (isSolid(tileAt(this.lv, this.tiles, cx, cy))) {
+          this.x = (cx + 1) * TILE + half + 0.01
+          this.vx = 0
+        }
+      }
+    }
+  }
+
+  private moveY(dy: number) {
+    const prevBottom = this.y
+    this.y += dy
+    const half = P.w / 2 - 1
+    const left = Math.floor((this.x - half) / TILE)
+    const right = Math.floor((this.x + half) / TILE)
+    this.onGround = false
+    if (dy >= 0) {
+      const cy = Math.floor(this.y / TILE)
+      for (let cx = left; cx <= right; cx++) {
+        const t = tileAt(this.lv, this.tiles, cx, cy)
+        const topY = cy * TILE
+        if (isSolid(t) || (t === T.OneWay && prevBottom <= topY + 0.5)) {
+          this.y = topY
+          this.vy = 0
+          this.onGround = true
+          return
+        }
+      }
+    } else {
+      const cy = Math.floor((this.y - P.h) / TILE)
+      for (let cx = left; cx <= right; cx++) {
+        if (isSolid(tileAt(this.lv, this.tiles, cx, cy))) {
+          this.y = (cy + 1) * TILE + P.h
+          this.vy = 0
+          return
+        }
+      }
+    }
+  }
+
+  private land(fallSpeed: number) {
+    if (this.stomping) {
+      // Pisotón: rompe las cajas de debajo y hace temblar
+      const cy = Math.floor(this.y / TILE)
+      const half = P.w / 2 - 1
+      for (let cx = Math.floor((this.x - half) / TILE); cx <= Math.floor((this.x + half) / TILE); cx++) this.breakBox(cx, cy)
+      this.shake = this.reducedMotion ? 0 : 0.18
+      gameSfx.stomp()
+      this.dust(this.x, this.y, 8)
+    }
+    if (fallSpeed > 200 || this.stomping) this.squash = 0.14
+    this.stomping = false
+    this.puffed = false
+    this.puffs = 0
+  }
+
+  /** Abajo: con Pamaru inflado suelta el aire en una onda (eco); en el aire, pisotón */
+  private action() {
+    if (this.puffed) {
+      this.puffed = false
+      this.eco = { x: this.x + this.face * 10, y: this.y - 11, dir: this.face || 1, life: 0.45 }
+      this.vy = Math.min(this.vy, -40)
+      gameSfx.eco()
+    } else if (!this.onGround && !this.stomping) {
+      this.stomping = true
+      this.vy = P.stompSpeed
+    }
+  }
+
+  private breakBox(cx: number, cy: number) {
+    const t = tileAt(this.lv, this.tiles, cx, cy)
+    if (t !== T.Box && t !== T.BoxNote) return
+    this.tiles[cy * this.lv.cols + cx] = T.Empty
+    this.eraseTile(cx, cy)
+    this.dust((cx + 0.5) * TILE, (cy + 0.5) * TILE, 10, '#c99a6b')
+    if (t === T.BoxNote) {
+      // La nota sale de la caja y se recoge sola
+      this.boxNotesGot++
+      gameSfx.note()
+      this.sparkle((cx + 0.5) * TILE, cy * TILE)
+    }
+  }
+
+  private checkSpikes() {
+    if (this.invuln > 0) return
+    const half = P.w / 2 - 2
+    const cy = Math.floor((this.y - 1) / TILE)
+    for (let cx = Math.floor((this.x - half) / TILE); cx <= Math.floor((this.x + half) / TILE); cx++) {
+      // Las antenas ocupan la mitad baja de su casilla
+      if (tileAt(this.lv, this.tiles, cx, cy) === T.Spike && this.y > cy * TILE + 8) {
+        this.damage(false)
+        this.vy = -P.bounce * 0.9
+        this.onGround = false
+        return
+      }
+    }
+  }
+
+  private updateEnemies(dt: number) {
+    for (const e of this.enemies) {
+      if (!e.alive) continue
+      e.t += dt
+      e.x += e.dir * 22 * dt
+      if (e.x > e.x0 + e.range) e.dir = -1
+      if (e.x < e.x0 - e.range) e.dir = 1
+      const ey = e.y + Math.sin(e.t * 2.2) * 3
+      // Choque con Pamaru
+      const dx = Math.abs(this.x - e.x)
+      const dy = this.y - P.h / 2 - ey
+      if (dx < 13 && Math.abs(dy) < 14) {
+        const fromAbove = this.vy > 0 && this.y < ey + 2
+        if (fromAbove || this.stomping) {
+          this.killEnemy(e)
+          this.vy = -P.bounce
+          this.stomping = false
+          this.puffs = 0
+        } else if (this.invuln <= 0) {
+          this.damage(false)
+          this.vx = (this.x < e.x ? -1 : 1) * 120
+          this.vy = -140
+        }
+      }
+    }
+  }
+
+  private killEnemy(e: Enemy) {
+    e.alive = false
+    gameSfx.poof()
+    this.dust(e.x, e.y, 12, '#b9c4e6')
+  }
+
+  private updateEco(dt: number) {
+    const w = this.eco
+    if (!w) return
+    w.x += w.dir * 170 * dt
+    w.life -= dt
+    for (const e of this.enemies) if (e.alive && Math.abs(e.x - w.x) < 14 && Math.abs(e.y - w.y) < 14) this.killEnemy(e)
+    const cx = Math.floor(w.x / TILE)
+    const cy = Math.floor(w.y / TILE)
+    const t = tileAt(this.lv, this.tiles, cx, cy)
+    if (t === T.Box || t === T.BoxNote) {
+      this.breakBox(cx, cy)
+      w.life = 0
+    } else if (t === T.Solid) w.life = 0
+    if (w.life <= 0) this.eco = null
+  }
+
+  private collect() {
+    for (const n of this.notes) {
+      if (!n.got && Math.abs(n.x - this.x) < 12 && Math.abs(n.y - (this.y - P.h / 2)) < 16) {
+        n.got = true
+        gameSfx.note()
+        this.sparkle(n.x, n.y)
+      }
+    }
+    for (const c of this.checkpoints) {
+      if (!c.on && Math.abs(c.x - this.x) < 12 && Math.abs(c.y - this.y) < 20) {
+        c.on = true
+        this.respawn = { x: c.x, y: c.y }
+        gameSfx.checkpoint()
+        this.sparkle(c.x, c.y - 12)
+      }
+    }
+    const g = this.lv.goal
+    const gx = (g.x + 0.5) * TILE
+    const gy = (g.y + 0.5) * TILE
+    if (Math.abs(gx - this.x) < 14 && Math.abs(gy - (this.y - P.h / 2)) < 18) this.win()
+  }
+
+  private damage(fell: boolean) {
+    this.hearts--
+    gameSfx.hurt()
+    if (this.hearts <= 0) {
+      this.hearts = 0
+      this.hud()
+      gameSfx.lose()
+      this.setStatus('gameover')
+      return
+    }
+    this.invuln = P.invuln
+    if (fell) this.place(this.respawn.x, this.respawn.y)
+    this.shake = this.reducedMotion ? 0 : 0.2
+    this.hud()
+  }
+
+  private win() {
+    gameSfx.win()
+    const notes = this.notes.filter((n) => n.got).length + this.boxNotesGot
+    const best = saveBest(this.time, notes)
+    useGameStore.setState({ status: 'won', best, notes, time: Math.floor(this.time) })
+  }
+
+  /* ───────────── Partículas ───────────── */
+
+  private dust(x: number, y: number, n: number, color = '#9cc9ff') {
+    for (let i = 0; i < n; i++) {
+      this.particles.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 120, life: 0.4, max: 0.4, color })
+    }
+  }
+
+  private sparkle(x: number, y: number) {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2
+      this.particles.push({ x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70 - 40, life: 0.5, max: 0.5, color: '#ffc86b' })
+    }
+  }
+
+  /* ───────────── Dibujo (pre-renderizado) ───────────── */
+
+  /** Pinta TODO el nivel una vez en un canvas (tejados, fachadas, cornisas…). */
+  private renderLevel() {
+    const { cols } = this.lv
+    const c = this.levelCanvas
+    c.width = cols * TILE
+    c.height = ROWS * TILE
+    const g = c.getContext('2d')!
+    g.clearRect(0, 0, c.width, c.height)
+    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < cols; cx++) this.paintTile(g, cx, cy)
+  }
+
+  private eraseTile(cx: number, cy: number) {
+    const g = this.levelCanvas.getContext('2d')!
+    g.clearRect(cx * TILE, cy * TILE, TILE, TILE)
+  }
+
+  private paintTile(g: CanvasRenderingContext2D, cx: number, cy: number) {
+    const t = this.tiles[cy * this.lv.cols + cx]
+    const x = cx * TILE
+    const y = cy * TILE
+    if (t === T.Solid) {
+      const above = tileAt(this.lv, this.tiles, cx, cy - 1)
+      const isTop = !isSolid(above)
+      // Fachada con ventanas (se repite por casilla con una semilla fija)
+      g.fillStyle = '#121a46'
+      g.fillRect(x, y, TILE, TILE)
+      const lit = (cx * 7 + cy * 13) % 5 === 0
+      g.fillStyle = lit ? '#ffc86b' : '#0a1030'
+      g.fillRect(x + 4, y + 5, 3, 4)
+      g.fillStyle = (cx * 3 + cy * 11) % 4 === 0 ? '#9cc9ff' : '#0a1030'
+      g.fillRect(x + 10, y + 5, 3, 4)
+      if (isTop) {
+        // Tejado: borde claro + teja naranja
+        g.fillStyle = '#e8642c'
+        g.fillRect(x, y, TILE, 3)
+        g.fillStyle = '#ff8a4c'
+        g.fillRect(x, y, TILE, 1)
+        g.fillStyle = '#121a46'
+        g.fillRect(x, y + 3, TILE, 4)
+        g.fillStyle = '#2a356e'
+        for (let i = 0; i < TILE; i += 4) g.fillRect(x + i, y + 3, 2, 1)
+      }
+    } else if (t === T.OneWay) {
+      // Aparato de aire acondicionado sobre una cornisa
+      g.fillStyle = '#8e949c'
+      g.fillRect(x, y, TILE, 6)
+      g.fillStyle = '#c9cdd3'
+      g.fillRect(x, y, TILE, 1)
+      g.fillStyle = '#5a6070'
+      for (let i = 2; i < TILE; i += 3) g.fillRect(x + i, y + 2, 1, 3)
+    } else if (t === T.Spike) {
+      // Antenas rotas con punta roja
+      for (let i = 2; i < TILE; i += 5) {
+        g.fillStyle = '#8e949c'
+        g.fillRect(x + i, y + 8, 2, 8)
+        g.fillStyle = '#ff3b3b'
+        g.fillRect(x + i, y + 7, 2, 2)
+      }
+    } else if (t === T.Box || t === T.BoxNote) {
+      g.fillStyle = '#8a5a34'
+      g.fillRect(x, y, TILE, TILE)
+      g.fillStyle = '#c99a6b'
+      g.fillRect(x + 1, y + 1, TILE - 2, TILE - 2)
+      g.fillStyle = '#8a5a34'
+      g.fillRect(x + 1, y + 7, TILE - 2, 2)
+      g.fillRect(x + 7, y + 1, 2, TILE - 2)
+      if (t === T.BoxNote) {
+        g.fillStyle = '#ffc86b'
+        g.fillRect(x + 6, y + 6, 4, 4)
+      }
+    }
+  }
+
+  /** Silueta de ciudad que se repite (fondo con parallax). */
+  private makeSkyline(heightK: number, color: string, lit: string, seed: number, minW: number, maxW: number) {
+    const c = document.createElement('canvas')
+    c.width = 512
+    c.height = VIEW_H
+    const g = c.getContext('2d')!
+    let s = seed
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
+    let x = 0
+    while (x < 512) {
+      const w = minW * 0.4 + rnd() * (maxW - minW) * 0.4
+      const h = VIEW_H * heightK * (0.45 + rnd() * 0.55)
+      g.fillStyle = color
+      g.fillRect(x, VIEW_H - h, Math.min(w, 512 - x), h)
+      g.fillStyle = lit
+      for (let wy = VIEW_H - h + 6; wy < VIEW_H; wy += 8) for (let wx = x + 3; wx < x + w - 3; wx += 6) if (rnd() < 0.25) g.fillRect(wx, wy, 2, 3)
+      x += w + 2
+    }
+    return c
+  }
+
+  draw() {
+    const g = this.ctx
+    if (!g) return
+    const sh = this.shake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0
+    const cam = Math.round(this.camX)
+
+    // Cielo
+    const sky = g.createLinearGradient(0, 0, 0, VIEW_H)
+    sky.addColorStop(0, '#070b1f')
+    sky.addColorStop(1, '#24357a')
+    g.fillStyle = sky
+    g.fillRect(0, 0, VIEW_W, VIEW_H)
+    // Luna
+    g.fillStyle = '#fff3c4'
+    g.fillRect(200, 18, 12, 12)
+    g.fillRect(198, 20, 16, 8)
+
+    // Parallax
+    for (const [img, k] of [
+      [this.farCanvas, 0.15],
+      [this.nearCanvas, 0.4],
+    ] as const) {
+      const off = -((cam * k) % 512)
+      g.drawImage(img, Math.round(off), 0)
+      g.drawImage(img, Math.round(off) + 512, 0)
+    }
+
+    // Nivel: solo el trozo visible
+    g.drawImage(this.levelCanvas, cam, 0, VIEW_W, VIEW_H, sh, 0, VIEW_W, VIEW_H)
+
+    const S = this.sprites
+    const ox = -cam + sh
+
+    // Farolillos de control
+    for (const c of this.checkpoints) {
+      g.drawImage(c.on ? S.lanternOn : S.lanternOff, Math.round(c.x + ox - 4), Math.round(c.y - 22))
+      g.fillStyle = '#1b1f30'
+      g.fillRect(Math.round(c.x + ox), Math.round(c.y - 14), 1, 14)
+    }
+    // Notas (flotan)
+    for (const n of this.notes) {
+      if (n.got) continue
+      const bob = Math.round(Math.sin(this.clock * 3 + n.x) * 2)
+      g.drawImage(S.note, Math.round(n.x + ox - 3), Math.round(n.y - 4 + bob))
+    }
+    // Meta: pieza del billete
+    const goal = this.lv.goal
+    const gb = Math.round(Math.sin(this.clock * 2) * 3)
+    g.drawImage(S.ticket, Math.round((goal.x + 0.5) * TILE + ox - 7), Math.round((goal.y + 0.5) * TILE - 4 + gb))
+    // Enemigos
+    for (const e of this.enemies) {
+      if (!e.alive) continue
+      const ey = e.y + Math.sin(e.t * 2.2) * 3
+      g.drawImage(S.cloud[Math.floor(e.t * 3) % 2], Math.round(e.x + ox - 8), Math.round(ey - 5))
+      // Su lluvia
+      g.fillStyle = '#9cc9ff'
+      for (let i = 0; i < 3; i++) g.fillRect(Math.round(e.x + ox - 5 + i * 5), Math.round(ey + 6 + ((this.clock * 40 + i * 7) % 10)), 1, 2)
+    }
+    // Eco
+    if (this.eco) {
+      const w = this.eco
+      g.strokeStyle = '#cbe9fb'
+      g.lineWidth = 1
+      for (let i = 0; i < 3; i++) {
+        g.beginPath()
+        g.arc(Math.round(w.x + ox - w.dir * i * 5), Math.round(w.y), 4 + i * 2, w.dir > 0 ? -1 : Math.PI - 1, w.dir > 0 ? 1 : Math.PI + 1)
+        g.stroke()
+      }
+    }
+    // Pamaru (parpadea si es invulnerable)
+    if (!(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0)) this.drawPamaru(g, ox)
+    // Partículas
+    for (const p of this.particles) {
+      g.globalAlpha = Math.max(0, p.life / p.max)
+      g.fillStyle = p.color
+      g.fillRect(Math.round(p.x + ox), Math.round(p.y), 2, 2)
+    }
+    g.globalAlpha = 1
+    // Lluvia (un solo trazo)
+    g.strokeStyle = 'rgba(156, 201, 255, 0.35)'
+    g.beginPath()
+    for (const r of this.rain) {
+      g.moveTo(Math.round(r.x), Math.round(r.y))
+      g.lineTo(Math.round(r.x - 2), Math.round(r.y + 5))
+    }
+    g.stroke()
+  }
+
+  /** Igual que JokkiCat.draw de jokki-cat.js, pero con las cabezas en caché. */
+  private drawPamaru(g: CanvasRenderingContext2D, ox: number) {
+    const S = this.sprites
+    let sx = 1
+    let sy = 1
+    if (this.squash > 0) {
+      sx = 1.2
+      sy = 0.82
+    } else if (!this.onGround && !this.puffed && this.vy < 0) {
+      sx = 0.9
+      sy = 1.12
+    }
+    if (this.puffed) {
+      sx *= 1.22
+      sy *= 1.22
+    }
+    const face = Math.abs(this.vx) > 5 ? this.face : 0
+    const head = S.head[face + 1][this.blink > 0 ? 1 : 0]
+    const x = this.x + ox
+    const dw = Math.round(HEAD_W * sx)
+    const dh = Math.round(HEAD_H * sy)
+    const idle = this.onGround && Math.abs(this.vx) < 5
+    const bob = idle ? Math.round(Math.sin(this.clock * 3)) : 0
+    const headBottom = this.onGround ? this.y - 2 + bob : this.y
+    const dx = Math.round(x - dw / 2)
+    const dy = Math.round(headBottom - dh)
+    g.drawImage(head, dx, dy, dw, dh)
+    if (this.onGround) {
+      const step = Math.abs(this.vx) > 5 ? Math.floor(this.walkTime * 9) % 2 : 0
+      g.drawImage(S.foot, Math.round(x - 11), Math.round(this.y - 5 - (step ? 1 : 0)))
+      g.drawImage(S.foot, Math.round(x + 3), Math.round(this.y - 5 - (step ? 0 : 1)))
+    } else {
+      const swing = Math.round(Math.sin(this.clock * 8))
+      g.drawImage(S.foot, dx - 1, Math.round(headBottom - 3 + swing))
+      g.drawImage(S.foot, dx + dw - 7, Math.round(headBottom - 3 - swing))
+    }
+  }
+}
+
+/** Una sola partida compartida (consola y pantalla completa dibujan la misma). */
+let game: Game | null = null
+export function getGame() {
+  if (!game) game = new Game()
+  return game
+}

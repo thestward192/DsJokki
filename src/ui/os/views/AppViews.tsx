@@ -6,6 +6,7 @@ import { useAppStore } from '../../../store/useAppStore'
 import { currentQualityOption, SETTINGS_ROWS, useOsStore, type AppId, type SettingsRow } from '../../../store/useOsStore'
 import { CONSOLE_COLORS, useSettingsStore } from '../../../store/useSettingsStore'
 import { PixelIcon } from '../PixelIcon'
+import { FullscreenButton, GameControls, GameHud, GameMessage, PauseButton, useGameKeys } from '../../../game/GameUi'
 
 /** Cabecera de cada app: barra fija arriba con el título y el botón B (volver). */
 export function AppHeader({ title, jp }: { title: string; jp?: string }) {
@@ -137,23 +138,31 @@ function JokkiView() {
   )
 }
 
-function FotosView() {
-  const index = useOsStore((s) => s.index)
-  const pointerSelect = useOsStore((s) => s.pointerSelect)
+/**
+ * JUEGO (pantalla de abajo): corazones, notas y tiempo, el mensaje de estado
+ * y los botones táctiles. El juego en sí se dibuja en la pantalla de arriba.
+ */
+function JuegoView() {
+  useGameKeys()
   return (
-    <>
-      <AppHeader title={copy.fotos.title} />
-      <div className="os-thumbs" role="listbox" aria-label="Fotos">
-        {copy.fotos.captions.map((c, i) => (
-          <button key={c} role="option" aria-selected={i === index} className={`os-thumb${i === index ? ' is-selected' : ''}`} onClick={() => pointerSelect(i)}>
-            <span className="sr-only">{c}</span>
-            <PixelIcon name="fotos" size={22} />
+    <div className="game-panel">
+      <header className="os-header">
+        <span className="os-tab">{copy.juego.title}</span>
+        <span className="game-panel__tools">
+          <PauseButton />
+          <FullscreenButton />
+          <button className="os-header__back" onClick={() => useOsStore.getState().input('B')} aria-label="Salir del juego (botón B)">
+            <span className="os-key" aria-hidden="true">B</span>
+            {copy.common.back}
           </button>
-        ))}
+        </span>
+      </header>
+      <GameHud />
+      <div className="game-panel__msg">
+        <GameMessage />
       </div>
-      <p className="os-center os-dim">{copy.fotos.captions[index]}</p>
-      <footer className="os-footer">{copy.fotos.nav}</footer>
-    </>
+      <GameControls compact />
+    </div>
   )
 }
 
@@ -266,8 +275,8 @@ export function AppView({ view }: { view: AppId }) {
       return <TiendaView />
     case 'jokki':
       return <JokkiView />
-    case 'fotos':
-      return <FotosView />
+    case 'juego':
+      return <JuegoView />
     case 'redes':
       return <RedesView />
     case 'ajustes':

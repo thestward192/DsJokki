@@ -18,7 +18,7 @@ export const copy = {
     jokki: { label: 'JOKKI', hint: 'Ficha de personaje. Stats 100% reales.' },
     ajustes: { label: 'AJUSTE', hint: 'Color de la consola, sonido, texto y más.' },
     secreto: { label: '???', hint: '¿Qué será esto? Está cerrado con candado…' },
-    fotos: { label: 'FOTOS', hint: 'Fotos de conciertos y del viaje.' },
+    juego: { label: 'JUEGO', hint: 'PAMARU · Rumbo a Tokio. Llega a Japón por los tejados. No es fácil.' },
     redes: { label: 'REDES', hint: 'Sígueme o te sigo yo. Bueno, no.' },
   },
 
@@ -59,6 +59,20 @@ export const copy = {
       'Día 6. PENDIENTE. Amanece. ¿Y si no hubiera venido?',
       'Día 7. PENDIENTE. Último día. Sigo de bajón, pero bonito.',
     ],
+  },
+
+  juego: {
+    title: 'PAMARU',
+    intro: 'A: EMPEZAR',
+    paused: 'PAUSA · A o START para seguir',
+    gameover: '¡Bajón total! A: reintentar',
+    won: '¡Pieza del billete conseguida!',
+    again: 'A: jugar otra vez',
+    best: 'Récord',
+    fullscreen: 'PANTALLA COMPLETA',
+    exitFull: 'SALIR',
+    help: '◀ ▶ moverse · A saltar (otra vez: inflarse) · ▼ pisotón / soltar eco',
+    soon: 'Nivel 2: Calle de neones — próximamente',
   },
 
   tienda: {

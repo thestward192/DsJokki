@@ -10,6 +10,7 @@ import { RoomDialog } from './ui/RoomDialog'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { ConsoleOpener } from './ui/ConsoleOpener'
 import { LookHint } from './ui/LookHint'
+import { GameFullscreen } from './game/GameFullscreen'
 import { hasWebGL, SimplePage } from './ui/SimplePage'
 
 applyDemoIds()
@@ -53,6 +54,7 @@ function Room3D() {
       <PlayerHost />
       <ConsoleCloseButton />
       <RoomDialog />
+      <GameFullscreen />
       <DebugPanel />
       <LoadingScreen />
     </>

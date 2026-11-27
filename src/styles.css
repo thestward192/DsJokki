@@ -772,3 +772,173 @@ canvas {
     left: max(16px, env(safe-area-inset-left));
   }
 }
+
+/* ───────────── Juego de Pamaru a pantalla completa ───────────── */
+.game-full {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: #05081a;
+  color: var(--white);
+  font: 14px/1.2 'DotGothic16', monospace;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-full__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 900px;
+}
+.game-full__title {
+  color: var(--orange);
+}
+.game-full__tools {
+  display: flex;
+  gap: 8px;
+}
+.game-full .game-hud {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 4px 10px;
+  border: 2px solid var(--white);
+}
+.game-full .game-hud__hearts {
+  display: inline-flex;
+  gap: 4px;
+}
+.game-full .game-hud__hearts i {
+  width: 14px;
+  height: 12px;
+  background: #3a2440;
+  clip-path: polygon(50% 100%, 0 40%, 0 15%, 15% 0, 35% 0, 50% 18%, 65% 0, 85% 0, 100% 15%, 100% 40%);
+}
+.game-full .game-hud__hearts i.is-full {
+  background: var(--neon-pink, #ff4fa3);
+}
+.game-full .game-btn {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.9);
+  border: 2px solid var(--white);
+  cursor: pointer;
+}
+/* El lienzo: 4:3, lo más grande que quepa */
+.game-full__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.game-canvas--full {
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  width: auto;
+  border: 2px solid #1b2550;
+  object-fit: contain;
+}
+.game-full__msg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.game-full__msg .game-msg {
+  padding: 10px 16px;
+  background: rgba(11, 16, 38, 0.88);
+  border: 2px solid var(--white);
+  box-shadow: 3px 3px 0 var(--orange);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.game-full__msg .game-msg__title {
+  color: var(--orange);
+}
+.game-full__help {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sky-light, #9cc9ff);
+}
+/* Mandos táctiles en pantalla completa */
+.game-full .game-pad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 900px;
+  touch-action: none;
+}
+.game-full .game-pad__dir {
+  display: flex;
+  gap: 10px;
+}
+.game-full .game-pad button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 56px;
+  font: 20px/1 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(22, 32, 74, 0.9);
+  border: 2px solid var(--white);
+  touch-action: none;
+}
+.game-full .game-pad button:active {
+  background: var(--orange);
+}
+.game-full .game-pad .game-pad__a {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #e8642c !important;
+  font-size: 24px;
+}
+/* Móvil en horizontal: mandos a los lados del juego */
+@media (orientation: landscape) and (max-height: 520px) {
+  .game-full.is-touch {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+  }
+  .game-full.is-touch .game-full__top {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .game-full.is-touch .game-full__stage {
+    grid-column: 2;
+    grid-row: 2;
+    height: 100%;
+  }
+  .game-full.is-touch .game-pad {
+    display: contents;
+  }
+  .game-full.is-touch .game-pad__dir {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .game-full.is-touch .game-pad__a {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: center;
+  }
+}

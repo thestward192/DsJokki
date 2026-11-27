@@ -1,6 +1,7 @@
 import { useAppStore } from '../store/useAppStore'
 import { useConsoleStore } from '../store/useConsoleStore'
 import { usePlayerStore } from '../store/usePlayerStore'
+import { useOsStore } from '../store/useOsStore'
 
 /**
  * Dónde se muestra el reproductor en cada momento (decisión "Ahora suena"):
@@ -21,6 +22,9 @@ export function computeHostMode(): HostMode {
   if (current === null || status === 'idle') return 'hidden'
   const consoleOn = useConsoleStore.getState().state === 'on'
   const mobile = useAppStore.getState().isMobile
+  // En el JUEGO la pantalla de arriba es del juego: el vídeo pasa a la esquina
+  // (en celular no cabe: YouTube se pausa al entrar, ver PlayerHost)
+  if (consoleOn && useOsStore.getState().view === 'juego') return platform === 'spotify' ? 'bar' : mobile ? 'hidden' : 'mini'
   if (consoleOn) return 'screen3d'
   if (platform === 'spotify') return 'bar'
   return mobile ? 'hidden' : 'mini'

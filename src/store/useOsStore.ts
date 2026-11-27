@@ -7,13 +7,15 @@ import { formatPrice, openExternal, products, SHOP_URL, socials } from '../data/
 import { useAppStore, type Quality } from './useAppStore'
 import { useConsoleStore } from './useConsoleStore'
 import { usePlayerStore } from './usePlayerStore'
+import { getGame } from '../game/Game'
+import { useGameStore } from '../game/useGameStore'
 import { loadSecretUnlocked, saveSecretUnlocked, SECRET_CODE } from '../data/secret'
 import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from './useSettingsStore'
 
 // ─────────────────────────── Modelo ───────────────────────────
 
 /** Orden de la cuadrícula 3×3 de JOKKI OS (DESIGN §6.4). */
-export const HOME_APPS = ['disco', 'lista', 'diario', 'tienda', 'jokki', 'ajustes', 'secreto', 'fotos', 'redes'] as const
+export const HOME_APPS = ['disco', 'lista', 'diario', 'tienda', 'jokki', 'ajustes', 'secreto', 'juego', 'redes'] as const
 export type AppId = (typeof HOME_APPS)[number]
 export type View = 'warning' | 'home' | 'player' | AppId
 
@@ -69,8 +71,6 @@ const listLength = (view: View): number => {
       return songs.length
     case 'tienda':
       return products.length
-    case 'fotos':
-      return copy.fotos.captions.length
     case 'redes':
       return socials.length
     case 'ajustes':
@@ -228,7 +228,6 @@ export const useOsStore = create<OsState>((set, get) => {
         changeSetting(SETTINGS_ROWS[index], +1)
         break
       case 'diario':
-      case 'fotos':
         // A = página siguiente
         sfx.cursor()
         set({ index: (index + 1) % listLength(view) })
@@ -367,6 +366,19 @@ export const useOsStore = create<OsState>((set, get) => {
         return
       }
 
+      // ── JUEGO: los botones son de Pamaru; B sale (o cierra la pantalla completa) ──
+      if (view === 'juego') {
+        if (b === 'B') {
+          const gs = useGameStore.getState()
+          if (gs.fullscreen) gs.setFullscreen(false)
+          else {
+            sfx.button()
+            go('home')
+          }
+        } else getGame().press(b)
+        return
+      }
+
       // ── Aviso de arranque: cualquier botón continúa ──
       if (view === 'warning') return get().tapScreen()
 
@@ -439,7 +451,7 @@ export const useOsStore = create<OsState>((set, get) => {
         changeSetting(SETTINGS_ROWS[index], b === 'left' ? -1 : 1)
         return
       }
-      if (view === 'diario' || view === 'fotos') {
+      if (view === 'diario') {
         if (b === 'left' || b === 'up') return moveCursor(-1)
         if (b === 'right' || b === 'down') return moveCursor(1)
       }

@@ -39,7 +39,7 @@ export function PlayerHost() {
       setMode(m)
     }
     update()
-    const unsubs = [usePlayerStore.subscribe(update), useConsoleStore.subscribe(update), useAppStore.subscribe(update)]
+    const unsubs = [usePlayerStore.subscribe(update), useConsoleStore.subscribe(update), useAppStore.subscribe(update), useOsStore.subscribe(update)]
     return () => unsubs.forEach((u) => u())
   }, [])
 
@@ -48,6 +48,18 @@ export function PlayerHost() {
     () =>
       useConsoleStore.subscribe((s, prev) => {
         if (prev.state === 'on' && s.state !== 'on' && useAppStore.getState().isMobile) {
+          const p = usePlayerStore.getState()
+          if (p.platform === 'youtube' && p.status === 'playing') p.pause()
+        }
+      }),
+    [],
+  )
+
+  // Celular: al entrar en el JUEGO, YouTube se pausa (el vídeo no cabe y no se puede ocultar sonando)
+  useEffect(
+    () =>
+      useOsStore.subscribe((s, prev) => {
+        if (s.view === 'juego' && prev.view !== 'juego' && useAppStore.getState().isMobile) {
           const p = usePlayerStore.getState()
           if (p.platform === 'youtube' && p.status === 'playing') p.pause()
         }

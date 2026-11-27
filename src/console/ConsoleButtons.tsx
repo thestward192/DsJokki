@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { palette } from '../data/palette'
 import { acceptsInput, useConsoleStore } from '../store/useConsoleStore'
 import { consoleInput, type ConsoleButton } from './input'
+import { useOsStore } from '../store/useOsStore'
 import { makeLabelTexture, makeLetterTexture } from './textures'
 
 const PRESS_DEPTH = 0.0025
@@ -25,6 +26,8 @@ function useSinkOn(ref: React.RefObject<THREE.Object3D | null>, buttons: Console
     () =>
       consoleInput.subscribe((b) => {
         if (!buttons.includes(b) || !ref.current) return
+        // Jugando no se animan los botones 3D: así el 3D sigue en reposo y la GPU queda para el juego
+        if (useOsStore.getState().view === 'juego') return
         const obj = ref.current
         gsap.killTweensOf(obj.position)
         obj.position.y = 0
@@ -55,6 +58,7 @@ export function DPad({ position }: { position: [number, number, number] }) {
         const target =
           b === 'up' ? { x: -tilt, z: 0 } : b === 'down' ? { x: tilt, z: 0 } : b === 'left' ? { x: 0, z: tilt } : b === 'right' ? { x: 0, z: -tilt } : null
         if (!target) return
+        if (useOsStore.getState().view === 'juego') return
         gsap.killTweensOf(g.rotation)
         gsap.to(g.rotation, { ...target, duration: PRESS_TIME, yoyo: true, repeat: 1 })
       }),

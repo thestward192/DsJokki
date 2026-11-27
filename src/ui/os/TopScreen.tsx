@@ -9,6 +9,7 @@ import { CONSOLE_COLORS, useSettingsStore } from '../../store/useSettingsStore'
 import { AlbumArt } from './AlbumArt'
 import { PixelIcon } from './PixelIcon'
 import { ScreenFrame } from './ScreenFrame'
+import { GameCanvas } from '../../game/GameUi'
 
 /**
  * Pantalla superior (DESIGN §6.3). Por defecto, la portada "respirando".
@@ -32,6 +33,15 @@ export function TopScreen() {
   // tiene que quedar visible sin taparlo. El iframe real vive en PlayerHost y
   // se coloca encima de este hueco.
   const playerActive = current !== null && status !== 'idle'
+
+  // JUEGO: la pantalla de arriba entera es del juego (aunque suene música)
+  if (view === 'juego') {
+    return (
+      <ScreenFrame label="Pantalla superior: juego de Pamaru">
+        <GameCanvas className="game-canvas--top" />
+      </ScreenFrame>
+    )
+  }
 
   let content
   switch (playerActive ? 'player' : view) {
@@ -110,16 +120,6 @@ export function TopScreen() {
             <p className="os-dim">{copy.jokki.class}</p>
           </div>
         </div>
-      )
-      break
-    case 'fotos':
-      content = (
-        <figure className="os-photo">
-          <div className="os-photo__img">
-            <PixelIcon name="fotos" size={64} />
-          </div>
-          <figcaption>{copy.fotos.captions[index]}</figcaption>
-        </figure>
       )
       break
     case 'redes':
