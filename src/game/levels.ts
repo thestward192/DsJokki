@@ -13,24 +13,42 @@ export const TILE = 16
 export const ROWS = 12
 
 /** Tipos de casilla (objeto, no enum: compatible con la compilación por archivo de Vite) */
-export const T = { Empty: 0, Solid: 1, OneWay: 2, Spike: 3, Box: 4, BoxNote: 5 } as const
+export const T = {
+  Empty: 0,
+  Solid: 1,
+  OneWay: 2,
+  Spike: 3,
+  Box: 4,
+  BoxNote: 5,
+  /** Plataformas al ritmo: A y B se turnan cada 2 pulsos (se suben desde abajo) */
+  BeatA: 6,
+  BeatB: 7,
+  /** Letrero de neón roto: se apaga cada pocos segundos (avisa parpadeando) */
+  Flicker: 8,
+  /** Cable pelado: echa chispas a ratos y entonces hace daño */
+  Spark: 9,
+} as const
 export type TileType = (typeof T)[keyof typeof T]
+
+export type Theme = 'rooftops' | 'neon'
+export type EnemyKind = 'cloud' | 'umbrella'
 
 export interface LevelData {
   name: string
+  theme: Theme
   cols: number
   tiles: Uint8Array // cols × ROWS, por filas
   start: { x: number; y: number }
   notes: { x: number; y: number }[]
-  enemies: { x: number; y: number; range: number }[]
+  enemies: { x: number; y: number; range: number; kind: EnemyKind }[]
   checkpoints: { x: number; y: number }[]
   goal: { x: number; y: number }
 }
 
-function build(cols: number, name: string, draw: (api: ReturnType<typeof makeApi>) => void): LevelData {
+export function build(cols: number, name: string, theme: Theme, draw: (api: ReturnType<typeof makeApi>) => void): LevelData {
   const api = makeApi(cols)
   draw(api)
-  return { name, cols, ...api.data }
+  return { name, theme, cols, ...api.data }
 }
 
 function makeApi(cols: number) {
@@ -69,8 +87,22 @@ function makeApi(cols: number) {
     note(x: number, y: number) {
       data.notes.push({ x, y })
     },
+    /** Nube de bajón: vuela de lado a lado */
     enemy(x: number, y: number, range = 3) {
-      data.enemies.push({ x, y, range })
+      data.enemies.push({ x, y, range, kind: 'cloud' })
+    },
+    /** Paraguas saltarín: anda por el suelo y salta hacia Pamaru */
+    umbrella(x: number, y: number) {
+      data.enemies.push({ x, y, range: 0, kind: 'umbrella' })
+    },
+    beat(x0: number, x1: number, y: number, group: 'A' | 'B') {
+      for (let x = x0; x <= x1; x++) set(x, y, group === 'A' ? T.BeatA : T.BeatB)
+    },
+    sign(x0: number, x1: number, y: number) {
+      for (let x = x0; x <= x1; x++) set(x, y, T.Flicker)
+    },
+    spark(x0: number, x1: number, y: number) {
+      for (let x = x0; x <= x1; x++) set(x, y, T.Spark)
     },
     checkpoint(x: number, y: number) {
       data.checkpoints.push({ x, y })
@@ -98,7 +130,7 @@ function makeApi(cols: number) {
  *  111–130 antenas y dos nubes                        nota 7 sobre las antenas
  *  131–134 pozo final · 135–151 meta: pieza del billete
  */
-export const LEVEL1: LevelData = build(152, 'Tejados bajo la lluvia', (L) => {
+export const LEVEL1: LevelData = build(152, 'Tejados bajo la lluvia', 'rooftops', (L) => {
   L.start(2, 10)
 
   L.ground(0, 14, 10)
@@ -150,3 +182,86 @@ export const LEVEL1: LevelData = build(152, 'Tejados bajo la lluvia', (L) => {
   L.ledge(138, 139, 6)
   L.goal(147, 7)
 })
+
+/*
+ * Nivel 2 — Calle de neones (7 notas, una en caja).
+ * Novedades: plataformas AL RITMO (A y B se turnan con el pulso de la canción
+ * que suene; sin música, a 90 BPM), letreros de neón que se apagan, cables
+ * que echan chispas y paraguas saltarines.
+ *
+ *  0–12    arranque                                  nota 1
+ *  13–18   pozo: primer par de plataformas al ritmo
+ *  19–32   cable con chispas, paraguas, letrero       nota 2 sobre el letrero
+ *  33–40   pozo con letreros que se apagan
+ *  41–56   farolillo 1, nube, cable, caja             nota 3 en la caja
+ *  57–70   pozo largo: escalera al ritmo + nube       nota 4 muy arriba
+ *  71–88   dos paraguas, cable y poste alto            nota 5 en el poste
+ *  89–92   pozo · 93–105 tejado alto, farolillo 2      nota 6 en el letrero alto
+ *  106–124 el gran pozo: ritmo + letreros + nube       nota 7 en el centro
+ *  125–140 cables y paraguas · 141–143 pozo · 144–159 meta
+ */
+export const LEVEL2: LevelData = build(160, 'Calle de neones', 'neon', (L) => {
+  L.start(2, 10)
+
+  L.ground(0, 12, 10)
+  L.ledge(7, 9, 8)
+  L.note(8, 6)
+
+  L.beat(14, 15, 8, 'A')
+  L.beat(17, 18, 7, 'B')
+
+  L.ground(19, 32, 10)
+  L.spark(23, 25, 9)
+  L.umbrella(28, 9)
+  L.sign(29, 31, 7)
+  L.note(30, 5)
+
+  L.sign(34, 35, 8)
+  L.sign(38, 39, 7)
+
+  L.ground(41, 56, 9)
+  L.checkpoint(43, 8)
+  L.spark(47, 48, 8)
+  L.enemy(50, 6, 3)
+  L.box(53, 8, true)
+
+  L.beat(58, 59, 8, 'A')
+  L.beat(61, 62, 7, 'B')
+  L.beat(64, 65, 6, 'A')
+  L.note(64, 2)
+  L.beat(67, 68, 7, 'B')
+  L.enemy(66, 3, 3)
+
+  L.ground(71, 88, 10)
+  L.umbrella(76, 9)
+  L.spark(80, 81, 9)
+  L.umbrella(83, 9)
+  L.block(86, 87, 7, 9)
+  L.note(86, 5)
+
+  L.ground(93, 105, 8)
+  L.checkpoint(95, 7)
+  L.ledge(97, 98, 6)
+  L.sign(99, 101, 4)
+  L.note(100, 2)
+  L.umbrella(103, 7)
+
+  L.sign(107, 108, 7)
+  L.beat(111, 112, 8, 'A')
+  L.beat(114, 115, 6, 'B')
+  L.note(115, 3)
+  L.enemy(116, 3, 4)
+  L.sign(118, 119, 7)
+  L.beat(121, 122, 8, 'A')
+
+  L.ground(125, 140, 10)
+  L.spark(129, 129, 9)
+  L.umbrella(131, 9)
+  L.spark(133, 134, 9)
+  L.umbrella(137, 9)
+
+  L.ground(144, 159, 9)
+  L.goal(155, 7)
+})
+
+export const LEVELS: LevelData[] = [LEVEL1, LEVEL2]

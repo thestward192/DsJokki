@@ -72,7 +72,10 @@ export const copy = {
     fullscreen: 'PANTALLA COMPLETA',
     exitFull: 'SALIR',
     help: '◀ ▶ moverse · A saltar (otra vez: inflarse) · ▼ pisotón / soltar eco',
-    soon: 'Nivel 2: Calle de neones — próximamente',
+    soon: 'Nivel 3: El último tren — próximamente',
+    next: 'A: siguiente nivel',
+    pick: '◀ ▶ elegir nivel',
+    rhythm: 'Las plataformas rosa y cian se turnan al ritmo de la música',
   },
 
   tienda: {

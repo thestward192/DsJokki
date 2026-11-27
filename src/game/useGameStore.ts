@@ -10,6 +10,12 @@ export type GameStatus = 'intro' | 'playing' | 'paused' | 'gameover' | 'won'
 interface GameHud {
   status: GameStatus
   level: string
+  /** Nivel actual (0 = nivel 1) y cuántos hay / están desbloqueados */
+  levelIndex: number
+  levelCount: number
+  unlocked: number
+  /** Hay un nivel siguiente tras ganar */
+  hasNext: boolean
   hearts: number
   maxHearts: number
   notes: number
@@ -25,6 +31,10 @@ interface GameHud {
 export const useGameStore = create<GameHud>((set) => ({
   status: 'intro',
   level: '',
+  levelIndex: 0,
+  levelCount: 1,
+  unlocked: loadUnlocked(),
+  hasNext: false,
   hearts: 3,
   maxHearts: 3,
   notes: 0,
@@ -35,24 +45,42 @@ export const useGameStore = create<GameHud>((set) => ({
   setFullscreen: (v) => set({ fullscreen: v }),
 }))
 
-const BEST_KEY = 'jokki.game.l1'
+// Récord por nivel (el del nivel 1 conserva su clave de la fase 1)
+const bestKey = (level: number) => `jokki.game.l${level + 1}`
+const UNLOCK_KEY = 'jokki.game.unlocked'
 
-export function loadBest(): GameHud['best'] {
+export function loadUnlocked(): number {
   try {
-    const raw = localStorage.getItem(BEST_KEY)
+    return Math.max(1, Number(localStorage.getItem(UNLOCK_KEY)) || 1)
+  } catch {
+    return 1
+  }
+}
+
+export function saveUnlocked(n: number) {
+  try {
+    if (n > loadUnlocked()) localStorage.setItem(UNLOCK_KEY, String(n))
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+export function loadBest(level: number): GameHud['best'] {
+  try {
+    const raw = localStorage.getItem(bestKey(level))
     return raw ? (JSON.parse(raw) as GameHud['best']) : null
   } catch {
     return null
   }
 }
 
-export function saveBest(time: number, notes: number) {
-  const prev = loadBest()
+export function saveBest(level: number, time: number, notes: number) {
+  const prev = loadBest(level)
   // Mejor = más notas; a igualdad, menos tiempo
   const better = !prev || notes > prev.notes || (notes === prev.notes && time < prev.time)
   const best = better ? { time, notes } : prev
   try {
-    localStorage.setItem(BEST_KEY, JSON.stringify(best))
+    localStorage.setItem(bestKey(level), JSON.stringify(best))
   } catch {
     /* sin almacenamiento */
   }

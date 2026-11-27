@@ -85,6 +85,10 @@ export function GameHud() {
 export function GameMessage() {
   const status = useGameStore((s) => s.status)
   const level = useGameStore((s) => s.level)
+  const levelIndex = useGameStore((s) => s.levelIndex)
+  const unlocked = useGameStore((s) => s.unlocked)
+  const levelCount = useGameStore((s) => s.levelCount)
+  const hasNext = useGameStore((s) => s.hasNext)
   const best = useGameStore((s) => s.best)
   const notes = useGameStore((s) => s.notes)
   const total = useGameStore((s) => s.totalNotes)
@@ -94,8 +98,12 @@ export function GameMessage() {
     <div className="game-msg" aria-live="polite">
       {status === 'intro' && (
         <>
-          <p className="game-msg__title">NIVEL 1 · {level}</p>
+          <p className="game-msg__title">
+            NIVEL {levelIndex + 1} · {level}
+          </p>
+          {levelIndex === 1 && <p className="game-msg__small">{copy.juego.rhythm}</p>}
           <p className="os-blink">{copy.juego.intro}</p>
+          {Math.min(unlocked, levelCount) > 1 && <p className="game-msg__small">{copy.juego.pick}</p>}
           {best && (
             <p className="game-msg__small">
               {copy.juego.best}: ♪ {best.notes}/{total} · {formatClock(best.time)}
@@ -111,8 +119,8 @@ export function GameMessage() {
           <p>
             ♪ {notes}/{total} · {formatClock(time)}
           </p>
-          <p className="game-msg__small">{copy.juego.soon}</p>
-          <p className="os-blink">{copy.juego.again}</p>
+          {!hasNext && <p className="game-msg__small">{copy.juego.soon}</p>}
+          <p className="os-blink">{hasNext ? copy.juego.next : copy.juego.again}</p>
         </>
       )}
     </div>
@@ -130,6 +138,8 @@ export function GameControls({ compact = false }: { compact?: boolean }) {
       e.preventDefault()
       e.currentTarget.setPointerCapture?.(e.pointerId)
       game.setHeld(dir, true)
+      // En la pantalla de inicio sirve para elegir nivel
+      game.press(dir)
     },
     onPointerUp: () => game.setHeld(dir, false),
     onPointerCancel: () => game.setHeld(dir, false),

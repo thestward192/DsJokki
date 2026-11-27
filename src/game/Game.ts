@@ -1,7 +1,8 @@
 import { gameSfx } from '../audio/sfx'
 import { getSprites, HEAD_H, HEAD_W, type Sprites } from './sprites'
-import { LEVEL1, ROWS, T, TILE, type LevelData } from './level1'
-import { loadBest, saveBest, useGameStore } from './useGameStore'
+import { sampleBeat } from '../player/beat'
+import { LEVELS, ROWS, T, TILE, type EnemyKind, type LevelData } from './levels'
+import { loadBest, loadUnlocked, saveBest, saveUnlocked, useGameStore } from './useGameStore'
 
 /*
  * PAMARU · Rumbo a Tokio — motor del juego (canvas 2D, sin dependencias).
@@ -44,8 +45,13 @@ const P = {
 type Button = 'up' | 'down' | 'left' | 'right' | 'A' | 'B' | 'X' | 'Y' | 'START' | 'SELECT'
 
 interface Enemy {
+  kind: EnemyKind
   x: number
   y: number
+  /** Paraguas: velocidad vertical, si pisa suelo y cuánto falta para saltar */
+  vy: number
+  grounded: boolean
+  hop: number
   x0: number
   range: number
   dir: number
@@ -75,10 +81,27 @@ const tileAt = (lv: LevelData, tiles: Uint8Array, cx: number, cy: number) => {
   return tiles[cy * lv.cols + cx]
 }
 const isSolid = (t: number) => t === T.Solid || t === T.Box || t === T.BoxNote
+/** Casillas que cambian con el tiempo: se dibujan en cada frame, no en el nivel pre-pintado */
+const isDynamic = (t: number) => t === T.BeatA || t === T.BeatB || t === T.Flicker || t === T.Spark
+
+/** Sin música, las plataformas al ritmo van a este tempo (cambian cada 2 pulsos) */
+const FALLBACK_BPM = 90
+const SIGN_PERIOD = 3.2
+const SIGN_ON = 2.2
+const SPARK_PERIOD = 3
+const SPARK_ON = 1.6
 
 export class Game {
-  private lv: LevelData = LEVEL1
-  private tiles = new Uint8Array(LEVEL1.tiles)
+  private levelIndex = 0
+  private lv: LevelData = LEVELS[0]
+  private tiles = new Uint8Array(LEVELS[0].tiles)
+  /** Desfase de cada letrero/cable (por tramo: todo un letrero se apaga a la vez) */
+  private phase = new Float32Array(0)
+  /** Casillas dinámicas del nivel (para dibujar solo las visibles) */
+  private dynamic: { cx: number; cy: number; t: number }[] = []
+  /** Grupo de plataformas al ritmo activo y si está a punto de cambiar */
+  private beatGroup: 'A' | 'B' = 'A'
+  private beatWarn = false
   private sprites: Sprites
   private levelCanvas: HTMLCanvasElement
   private farCanvas: HTMLCanvasElement
@@ -130,10 +153,21 @@ export class Game {
   constructor() {
     this.sprites = getSprites()
     this.levelCanvas = document.createElement('canvas')
-    this.farCanvas = this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
-    this.nearCanvas = this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
+    this.farCanvas = document.createElement('canvas')
+    this.nearCanvas = document.createElement('canvas')
     for (let i = 0; i < 48; i++) this.rain.push({ x: Math.random() * VIEW_W, y: Math.random() * VIEW_H, s: 0.6 + Math.random() * 0.6 })
+    this.loadLevel(0)
+  }
+
+  /** Carga un nivel (fondo según su tema, casillas dinámicas…) y vuelve a la pantalla de inicio */
+  loadLevel(i: number) {
+    this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, i))
+    this.lv = LEVELS[this.levelIndex]
+    const neon = this.lv.theme === 'neon'
+    this.farCanvas = neon ? this.makeSkyline(0.4, '#1a1240', '#4a2a7a', 7, 60, 120) : this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
+    this.nearCanvas = neon ? this.makeSkyline(0.7, '#120c30', '#2a1a55', 29, 50, 110, true) : this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
     this.reset(true)
+    useGameStore.setState({ status: 'intro', levelIndex: this.levelIndex, levelCount: LEVELS.length, unlocked: loadUnlocked(), hasNext: false })
   }
 
   /* ───────────── Ciclo de vida ───────────── */
@@ -203,7 +237,15 @@ export class Game {
       return
     }
     if (status !== 'playing') {
+      // Inicio: ◀ ▶ eligen entre los niveles desbloqueados
+      if (status === 'intro' && (b === 'left' || b === 'right')) {
+        const next = this.levelIndex + (b === 'right' ? 1 : -1)
+        if (next >= 0 && next < Math.min(LEVELS.length, loadUnlocked())) this.loadLevel(next)
+        return
+      }
       if (b === 'A') {
+        // Tras ganar: al siguiente nivel si lo hay
+        if (status === 'won' && this.levelIndex + 1 < LEVELS.length) return this.loadLevel(this.levelIndex + 1)
         if (status === 'gameover' || status === 'won') this.reset(true)
         this.setStatus('playing')
       }
@@ -242,9 +284,24 @@ export class Game {
       this.respawn = { x: (lv.start.x + 0.5) * TILE, y: lv.start.y * TILE }
       this.hearts = 3
       this.time = 0
+      this.boxNotesGot = 0
+      this.scanDynamic()
       this.renderLevel()
     }
-    this.enemies = lv.enemies.map((e) => ({ x: (e.x + 0.5) * TILE, y: (e.y + 0.5) * TILE, x0: (e.x + 0.5) * TILE, range: e.range * TILE, dir: 1, alive: true, t: Math.random() * 6 }))
+    this.enemies = lv.enemies.map((e) => ({
+      kind: e.kind,
+      x: (e.x + 0.5) * TILE,
+      // Los paraguas se apoyan en el suelo de su fila; las nubes flotan en el centro
+      y: e.kind === 'umbrella' ? (e.y + 1) * TILE : (e.y + 0.5) * TILE,
+      vy: 0,
+      grounded: false,
+      hop: 0.6 + Math.random(),
+      x0: (e.x + 0.5) * TILE,
+      range: e.range * TILE,
+      dir: -1,
+      alive: true,
+      t: Math.random() * 6,
+    }))
     this.place(this.respawn.x, this.respawn.y)
     this.eco = null
     this.particles = []
@@ -254,7 +311,7 @@ export class Game {
       notes: this.notes.filter((n) => n.got).length + this.boxNotesGot,
       totalNotes: this.notes.length + this.boxNoteTotal(),
       time: Math.floor(this.time),
-      best: loadBest(),
+      best: loadBest(this.levelIndex),
     })
   }
 
@@ -300,6 +357,7 @@ export class Game {
     }
     if (useGameStore.getState().status !== 'playing') return
     this.time += dt
+    this.updateBeat()
     this.pulse.left = Math.max(0, this.pulse.left - dt)
     this.pulse.right = Math.max(0, this.pulse.right - dt)
 
@@ -412,7 +470,7 @@ export class Game {
       for (let cx = left; cx <= right; cx++) {
         const t = tileAt(this.lv, this.tiles, cx, cy)
         const topY = cy * TILE
-        if (isSolid(t) || (t === T.OneWay && prevBottom <= topY + 0.5)) {
+        if (isSolid(t) || (this.isPlatform(t, cx, cy) && prevBottom <= topY + 0.5)) {
           this.y = topY
           this.vy = 0
           this.onGround = true
@@ -429,6 +487,63 @@ export class Game {
         }
       }
     }
+  }
+
+/* ───────────── Casillas que cambian ───────────── */
+
+  /** Recorre el nivel: desfase por tramo (letrero/cable) y lista de casillas dinámicas */
+  private scanDynamic() {
+    const { cols } = this.lv
+    this.phase = new Float32Array(cols * ROWS)
+    this.dynamic = []
+    let run = 0
+    for (let cy = 0; cy < ROWS; cy++) {
+      for (let cx = 0; cx < cols; cx++) {
+        const t = this.tiles[cy * cols + cx]
+        if (!isDynamic(t)) continue
+        const prev = cx > 0 ? this.tiles[cy * cols + cx - 1] : T.Empty
+        if (prev !== t) run++ // nuevo tramo
+        this.phase[cy * cols + cx] = (run * 1.37) % 3
+        this.dynamic.push({ cx, cy, t })
+      }
+    }
+    this.dynamic.sort((a, b) => a.cx - b.cx)
+  }
+
+  /**
+   * Plataformas al ritmo: con música, el pulso de la canción (beat.ts); sin
+   * música, un reloj propio. A y B se turnan cada 2 pulsos; en el último
+   * cuarto parpadean para avisar.
+   */
+  private updateBeat() {
+    const b = sampleBeat()
+    const beats = b.energy > 0 ? b.beat + b.phase : (this.clock * FALLBACK_BPM) / 60
+    const half = beats / 2
+    const group = Math.floor(half) % 2 === 0 ? 'A' : 'B'
+    this.beatWarn = half - Math.floor(half) > 0.72
+    if (group !== this.beatGroup) {
+      this.beatGroup = group
+      if (this.dynamic.some((d) => d.t === T.BeatA)) gameSfx.tick()
+    }
+  }
+
+  private signLit(cx: number, cy: number) {
+    const p = (this.clock + this.phase[cy * this.lv.cols + cx]) % SIGN_PERIOD
+    return p < SIGN_ON
+  }
+
+  private sparking(cx: number, cy: number) {
+    const p = (this.clock + this.phase[cy * this.lv.cols + cx]) % SPARK_PERIOD
+    return p >= SPARK_ON
+  }
+
+  /** ¿Se puede aterrizar en esta casilla (desde arriba)? */
+  private isPlatform(t: number, cx: number, cy: number) {
+    if (t === T.OneWay) return true
+    if (t === T.BeatA) return this.beatGroup === 'A'
+    if (t === T.BeatB) return this.beatGroup === 'B'
+    if (t === T.Flicker) return this.signLit(cx, cy)
+    return false
   }
 
   private land(fallSpeed: number) {
@@ -480,7 +595,8 @@ export class Game {
     const cy = Math.floor((this.y - 1) / TILE)
     for (let cx = Math.floor((this.x - half) / TILE); cx <= Math.floor((this.x + half) / TILE); cx++) {
       // Las antenas ocupan la mitad baja de su casilla
-      if (tileAt(this.lv, this.tiles, cx, cy) === T.Spike && this.y > cy * TILE + 8) {
+      const t = tileAt(this.lv, this.tiles, cx, cy)
+      if ((t === T.Spike || (t === T.Spark && this.sparking(cx, cy))) && this.y > cy * TILE + 8) {
         this.damage(false)
         this.vy = -P.bounce * 0.9
         this.onGround = false
@@ -493,10 +609,14 @@ export class Game {
     for (const e of this.enemies) {
       if (!e.alive) continue
       e.t += dt
-      e.x += e.dir * 22 * dt
-      if (e.x > e.x0 + e.range) e.dir = -1
-      if (e.x < e.x0 - e.range) e.dir = 1
-      const ey = e.y + Math.sin(e.t * 2.2) * 3
+      if (e.kind === 'umbrella') this.updateUmbrella(e, dt)
+      else {
+        e.x += e.dir * 22 * dt
+        if (e.x > e.x0 + e.range) e.dir = -1
+        if (e.x < e.x0 - e.range) e.dir = 1
+      }
+      if (!e.alive) continue
+      const ey = this.enemyCenterY(e)
       // Choque con Pamaru
       const dx = Math.abs(this.x - e.x)
       const dy = this.y - P.h / 2 - ey
@@ -516,6 +636,43 @@ export class Game {
     }
   }
 
+/** Centro del enemigo (las nubes se mecen; el paraguas se mide desde sus pies) */
+  private enemyCenterY(e: Enemy) {
+    return e.kind === 'umbrella' ? e.y - 7 : e.y + Math.sin(e.t * 2.2) * 3
+  }
+
+  /** Paraguas saltarín: espera, se encoge y salta hacia Pamaru si está cerca */
+  private updateUmbrella(e: Enemy, dt: number) {
+    e.hop -= dt
+    if (e.grounded && e.hop <= 0) {
+      if (Math.abs(this.x - e.x) < 110) e.dir = this.x < e.x ? -1 : 1
+      e.vy = -175
+      e.grounded = false
+      e.hop = 1.2 + Math.random() * 0.6
+    }
+    if (!e.grounded) {
+      const step = e.dir * 46 * dt
+      const wall = tileAt(this.lv, this.tiles, Math.floor((e.x + step + e.dir * 6) / TILE), Math.floor((e.y - 8) / TILE))
+      if (isSolid(wall)) e.dir *= -1
+      else e.x += step
+    }
+    const prev = e.y
+    e.vy += P.gravity * dt
+    e.y += e.vy * dt
+    e.grounded = false
+    if (e.vy >= 0) {
+      const cx = Math.floor(e.x / TILE)
+      const cy = Math.floor(e.y / TILE)
+      const t = tileAt(this.lv, this.tiles, cx, cy)
+      if ((isSolid(t) || this.isPlatform(t, cx, cy)) && prev <= cy * TILE + 0.5) {
+        e.y = cy * TILE
+        e.vy = 0
+        e.grounded = true
+      }
+    }
+    if (e.y > VIEW_H + 40) e.alive = false
+  }
+
   private killEnemy(e: Enemy) {
     e.alive = false
     gameSfx.poof()
@@ -527,7 +684,7 @@ export class Game {
     if (!w) return
     w.x += w.dir * 170 * dt
     w.life -= dt
-    for (const e of this.enemies) if (e.alive && Math.abs(e.x - w.x) < 14 && Math.abs(e.y - w.y) < 14) this.killEnemy(e)
+    for (const e of this.enemies) if (e.alive && Math.abs(e.x - w.x) < 14 && Math.abs(this.enemyCenterY(e) - w.y) < 14) this.killEnemy(e)
     const cx = Math.floor(w.x / TILE)
     const cy = Math.floor(w.y / TILE)
     const t = tileAt(this.lv, this.tiles, cx, cy)
@@ -579,8 +736,10 @@ export class Game {
   private win() {
     gameSfx.win()
     const notes = this.notes.filter((n) => n.got).length + this.boxNotesGot
-    const best = saveBest(this.time, notes)
-    useGameStore.setState({ status: 'won', best, notes, time: Math.floor(this.time) })
+    const best = saveBest(this.levelIndex, this.time, notes)
+    // Desbloquea el siguiente nivel
+    saveUnlocked(this.levelIndex + 2)
+    useGameStore.setState({ status: 'won', best, notes, time: Math.floor(this.time), unlocked: loadUnlocked(), hasNext: this.levelIndex + 1 < LEVELS.length })
   }
 
   /* ───────────── Partículas ───────────── */
@@ -608,7 +767,60 @@ export class Game {
     c.height = ROWS * TILE
     const g = c.getContext('2d')!
     g.clearRect(0, 0, c.width, c.height)
-    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < cols; cx++) this.paintTile(g, cx, cy)
+    for (let cy = 0; cy < ROWS; cy++) for (let cx = 0; cx < cols; cx++) if (!isDynamic(this.tiles[cy * cols + cx])) this.paintTile(g, cx, cy)
+  }
+
+  /** Plataformas al ritmo, letreros y cables: se dibujan en cada frame (solo las visibles). */
+  private drawDynamic(g: CanvasRenderingContext2D, cam: number, ox: number) {
+    const first = Math.floor(cam / TILE) - 1
+    const last = first + Math.ceil(VIEW_W / TILE) + 2
+    for (const d of this.dynamic) {
+      if (d.cx < first) continue
+      if (d.cx > last) break
+      const x = Math.round(d.cx * TILE + ox)
+      const y = d.cy * TILE
+      if (d.t === T.BeatA || d.t === T.BeatB) {
+        const group = d.t === T.BeatA ? 'A' : 'B'
+        const on = this.beatGroup === group
+        const color = group === 'A' ? '#ff4fa3' : '#2ff3ff'
+        if (on) {
+          // Encendida; parpadea en el último cuarto antes de cambiar
+          const blink = this.beatWarn && Math.floor(this.clock * 16) % 2 === 0
+          g.fillStyle = blink ? '#ffffff' : color
+          g.fillRect(x, y, TILE, 5)
+          g.fillStyle = '#0b1026'
+          g.fillRect(x + 2, y + 2, TILE - 4, 1)
+        } else {
+          // Apagada: solo el contorno punteado
+          g.fillStyle = color
+          for (let i = 0; i < TILE; i += 4) g.fillRect(x + i, y, 2, 1)
+          for (let i = 0; i < TILE; i += 4) g.fillRect(x + i + 2, y + 4, 2, 1)
+        }
+      } else if (d.t === T.Flicker) {
+        const p = (this.clock + this.phase[d.cy * this.lv.cols + d.cx]) % SIGN_PERIOD
+        const lit = p < SIGN_ON
+        const warn = lit && p > SIGN_ON - 0.6 && Math.floor(this.clock * 14) % 2 === 0
+        g.fillStyle = '#1b1f30'
+        g.fillRect(x, y, TILE, 7)
+        g.fillStyle = lit && !warn ? '#ffc86b' : '#5a4a2a'
+        g.fillRect(x + 1, y + 1, TILE - 2, 5)
+        g.fillStyle = '#1b1f30'
+        g.fillRect(x + 4, y + 3, 2, 1)
+        g.fillRect(x + 10, y + 3, 2, 1)
+      } else if (d.t === T.Spark) {
+        // Cable tendido en el suelo
+        g.fillStyle = '#2b2b3d'
+        g.fillRect(x, y + 13, TILE, 2)
+        const p = (this.clock + this.phase[d.cy * this.lv.cols + d.cx]) % SPARK_PERIOD
+        if (p >= SPARK_ON) {
+          g.fillStyle = Math.floor(this.clock * 20) % 2 ? '#ffffff' : '#2ff3ff'
+          for (let i = 0; i < 4; i++) g.fillRect(x + ((i * 5 + Math.floor(this.clock * 30)) % TILE), y + 6 + ((i * 3) % 7), 2, 2)
+        } else if (p > SPARK_ON - 0.4) {
+          g.fillStyle = '#2ff3ff'
+          g.fillRect(x + 7, y + 11, 2, 2)
+        }
+      }
+    }
   }
 
   private eraseTile(cx: number, cy: number) {
@@ -623,21 +835,22 @@ export class Game {
     if (t === T.Solid) {
       const above = tileAt(this.lv, this.tiles, cx, cy - 1)
       const isTop = !isSolid(above)
+      const neon = this.lv.theme === 'neon'
       // Fachada con ventanas (se repite por casilla con una semilla fija)
-      g.fillStyle = '#121a46'
+      g.fillStyle = neon ? '#1a1238' : '#121a46'
       g.fillRect(x, y, TILE, TILE)
       const lit = (cx * 7 + cy * 13) % 5 === 0
-      g.fillStyle = lit ? '#ffc86b' : '#0a1030'
+      g.fillStyle = lit ? (neon ? '#ff4fa3' : '#ffc86b') : '#0a1030'
       g.fillRect(x + 4, y + 5, 3, 4)
-      g.fillStyle = (cx * 3 + cy * 11) % 4 === 0 ? '#9cc9ff' : '#0a1030'
+      g.fillStyle = (cx * 3 + cy * 11) % 4 === 0 ? (neon ? '#2ff3ff' : '#9cc9ff') : '#0a1030'
       g.fillRect(x + 10, y + 5, 3, 4)
       if (isTop) {
-        // Tejado: borde claro + teja naranja
-        g.fillStyle = '#e8642c'
+        // Tejado: borde claro + teja naranja (en la calle de neones, tubo de neón cian)
+        g.fillStyle = neon ? '#1fb8c4' : '#e8642c'
         g.fillRect(x, y, TILE, 3)
-        g.fillStyle = '#ff8a4c'
+        g.fillStyle = neon ? '#b8fbff' : '#ff8a4c'
         g.fillRect(x, y, TILE, 1)
-        g.fillStyle = '#121a46'
+        g.fillStyle = neon ? '#1a1238' : '#121a46'
         g.fillRect(x, y + 3, TILE, 4)
         g.fillStyle = '#2a356e'
         for (let i = 0; i < TILE; i += 4) g.fillRect(x + i, y + 3, 2, 1)
@@ -674,7 +887,7 @@ export class Game {
   }
 
   /** Silueta de ciudad que se repite (fondo con parallax). */
-  private makeSkyline(heightK: number, color: string, lit: string, seed: number, minW: number, maxW: number) {
+  private makeSkyline(heightK: number, color: string, lit: string, seed: number, minW: number, maxW: number, signs = false) {
     const c = document.createElement('canvas')
     c.width = 512
     c.height = VIEW_H
@@ -689,6 +902,19 @@ export class Game {
       g.fillRect(x, VIEW_H - h, Math.min(w, 512 - x), h)
       g.fillStyle = lit
       for (let wy = VIEW_H - h + 6; wy < VIEW_H; wy += 8) for (let wx = x + 3; wx < x + w - 3; wx += 6) if (rnd() < 0.25) g.fillRect(wx, wy, 2, 3)
+      // Letreros verticales de neón en la fachada
+      if (signs && rnd() < 0.6) {
+        const col = ['#ff4fa3', '#2ff3ff', '#ffc86b'][Math.floor(rnd() * 3)]
+        const sx = x + 2 + rnd() * Math.max(1, w - 10)
+        const sy = VIEW_H - h + 8 + rnd() * 20
+        // Atenuados: son fondo, no se deben confundir con plataformas
+        g.globalAlpha = 0.45
+        g.fillStyle = col
+        g.fillRect(sx, sy, 5, 22 + rnd() * 18)
+        g.globalAlpha = 1
+        g.fillStyle = '#0b1026'
+        for (let k = sy + 3; k < sy + 20; k += 6) g.fillRect(sx + 1, k, 3, 3)
+      }
       x += w + 2
     }
     return c
@@ -702,8 +928,9 @@ export class Game {
 
     // Cielo
     const sky = g.createLinearGradient(0, 0, 0, VIEW_H)
-    sky.addColorStop(0, '#070b1f')
-    sky.addColorStop(1, '#24357a')
+    const neon = this.lv.theme === 'neon'
+    sky.addColorStop(0, neon ? '#0d0726' : '#070b1f')
+    sky.addColorStop(1, neon ? '#4a1f6b' : '#24357a')
     g.fillStyle = sky
     g.fillRect(0, 0, VIEW_W, VIEW_H)
     // Luna
@@ -726,6 +953,7 @@ export class Game {
 
     const S = this.sprites
     const ox = -cam + sh
+    this.drawDynamic(g, cam, ox)
 
     // Farolillos de control
     for (const c of this.checkpoints) {
@@ -746,6 +974,12 @@ export class Game {
     // Enemigos
     for (const e of this.enemies) {
       if (!e.alive) continue
+      if (e.kind === 'umbrella') {
+        // Encogido justo antes de saltar
+        const crouch = e.grounded && e.hop < 0.25
+        g.drawImage(S.umbrella[crouch ? 1 : 0], Math.round(e.x + ox - 7), Math.round(e.y - (crouch ? 10 : 12)))
+        continue
+      }
       const ey = e.y + Math.sin(e.t * 2.2) * 3
       g.drawImage(S.cloud[Math.floor(e.t * 3) % 2], Math.round(e.x + ox - 8), Math.round(ey - 5))
       // Su lluvia

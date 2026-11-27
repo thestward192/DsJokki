@@ -117,6 +117,10 @@ export const sfx = {
 
 /** Sonidos del juego de Pamaru (8-bit, originales). */
 export const gameSfx = {
+  /** Cambio de las plataformas al ritmo (tic suave) */
+  tick() {
+    tone(1318.5, 0, 0.03, 'triangle', 0.025)
+  },
   jump() {
     const a = audio()
     if (!a) return

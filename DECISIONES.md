@@ -511,3 +511,22 @@ Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritor
   - Mientras se juega, el 3D sigue en reposo: las teclas y los toques del juego no lo despiertan y los botones 3D no se animan. **A pantalla completa el 3D no se redibuja nada.**
 - **Música durante el juego**: Spotify sigue en su barra. En escritorio, YouTube pasa a la miniatura de la esquina, porque la pantalla de arriba es del juego. En celular, YouTube se pausa al entrar (no cabe y no puede sonar oculto).
 - **Siguientes fases**: nivel 2 (Calle de neones, con plataformas al ritmo), nivel 3 (El último tren), jefe "El Gran Bajón" y premio en ??? con las 21 notas.
+
+## Juego — Fase 2: nivel 2 "Calle de neones" y progreso
+
+- **Varios niveles** (`src/game/levels.ts`, antes `level1.ts`): cada nivel tiene un tema (`rooftops` / `neon`) que cambia el cielo, los fondos y los colores de tejados y fachadas.
+- **Nivel 2 — Calle de neones** (160 casillas, 7 notas, una en caja, 2 farolillos). Novedades:
+  - **Plataformas al ritmo** (rosa = A, cian = B):
+    - Se turnan **cada 2 pulsos**. Con una canción sonando siguen su pulso real (`player/beat.ts`, con el BPM de la canción, o 80 si está PENDIENTE); sin música, un reloj a 90 BPM.
+    - En el último cuarto parpadean en blanco para avisar y al cambiar suena un "tic".
+    - Se suben desde abajo, para que una plataforma que aparece nunca atrape a Pamaru.
+  - **Letreros de neón rotos**: plataformas que se apagan 1 s de cada 3,2, avisando con parpadeo. Cada letrero tiene su propio desfase (todo el letrero a la vez).
+  - **Cables pelados**: echan chispas 1,4 s de cada 3 y entonces hacen daño. Avisan con una chispita justo antes.
+  - **Paraguas saltarín** (enemigo nuevo): espera, se encoge y salta hacia Pamaru si está cerca. Se elimina con pisotón o con el eco.
+  - Letreros de neón en el fondo, atenuados para no confundirlos con plataformas.
+- **Rendimiento**: las casillas que cambian no se pre-pintan; se dibujan en cada frame **solo las visibles** (lista ordenada por columna). El resto del nivel sigue pre-pintado.
+- **Progreso**:
+  - Al ganar un nivel se **desbloquea el siguiente** (`localStorage`) y A lleva a él.
+  - En la pantalla de inicio, **◀ ▶ eligen** entre los niveles desbloqueados (también con los botones táctiles).
+  - **Récord por nivel**; el del nivel 1 conserva su clave de la fase 1.
+- **Siguientes fases**: nivel 3 (El último tren), jefe "El Gran Bajón" y el premio en ??? con las 21 notas.

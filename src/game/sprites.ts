@@ -105,6 +105,23 @@ const CLOUD: Grid = [
 ]
 const CLOUD_COLORS = { O: '#1b2550', C: '#7d8bb8', L: '#b9c4e6', E: '#0b1026', M: '#0b1026' }
 
+/** Paraguas saltarín (abierto, con ojos y patitas). 2 fotogramas: quieto / encogido para saltar */
+const UMBRELLA: Grid = [
+  '......OO......',
+  '....OOPPOO....',
+  '..OOPPLPPPOO..',
+  '.OPPPLPPPPPPO.',
+  'OPPPLPPPPPPPPO',
+  'OPPEPPPPPEPPPO',
+  'OPPEPPPPPEPPPO',
+  'OOOOOOOOOOOOOO',
+  '......OH......',
+  '......OH......',
+  '.....OOHO.....',
+  '....FF..FF....',
+]
+const UMBRELLA_COLORS = { O: '#0b1026', P: '#ff4fa3', L: '#ffb3d1', E: '#0b1026', H: '#c9cdd3', F: '#2ff3ff' }
+
 /** Nota musical (lo que se recoge) */
 const NOTE: Grid = ['....OOO', '....OYO', '....OYO', '....OYO', '.OOOOYO', 'OYYYYYO', 'OYYYYO.', '.OOOO..']
 const NOTE_COLORS = { O: '#0b1026', Y: '#ffc86b' }
@@ -134,6 +151,7 @@ export interface Sprites {
   lanternOff: HTMLCanvasElement
   lanternOn: HTMLCanvasElement
   ticket: HTMLCanvasElement
+  umbrella: HTMLCanvasElement[]
 }
 
 let cache: Sprites | null = null
@@ -149,6 +167,7 @@ export function getSprites(): Sprites {
     lanternOff: gridSprite(LANTERN, { O: '#1b1f30', L: '#5a2a3a' }),
     lanternOn: gridSprite(LANTERN, { O: '#1b1f30', L: '#ff5a4a' }),
     ticket: gridSprite(TICKET, TICKET_COLORS),
+    umbrella: [gridSprite(UMBRELLA, UMBRELLA_COLORS), gridSprite([...UMBRELLA.slice(0, 8), '......OH......', '....FFOHFF....', '..............', '..............'], UMBRELLA_COLORS)],
   }
   return cache
 }
