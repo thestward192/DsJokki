@@ -439,17 +439,31 @@ canvas {
 .hud-btn.is-soon {
   opacity: 0.55;
 }
+.hud-btn--social-toggle {
+  display: none;
+}
 @media (max-width: 480px) {
-  /* En celular las redes pasan a 2 filas pequeñas para no tapar el ventanal */
-  .hud-btn--social {
-    min-width: 36px;
-    min-height: 36px;
-    font-size: 11px;
-    box-shadow: 2px 2px 0 var(--orange);
+  /* En celular las redes se pliegan tras "REDES ▾" para no tapar el ventanal */
+  .hud-btn--social-toggle {
+    display: inline-flex;
+    min-height: 40px;
+    font-size: 12px;
   }
   .hud--top-right {
+    flex-direction: column;
+    align-items: flex-end;
     gap: 6px;
-    max-width: 130px;
+    max-width: none;
+  }
+  .hud--top-right .hud-btn--social {
+    display: none;
+  }
+  .hud--top-right.is-open .hud-btn--social {
+    display: inline-flex;
+    min-width: 64px;
+    min-height: 36px;
+    font-size: 12px;
+    box-shadow: 2px 2px 0 var(--orange);
   }
 }
 
@@ -687,4 +701,74 @@ canvas {
 .pixel-button:focus-visible {
   outline: 2px dashed var(--orange);
   outline-offset: 3px;
+}
+
+/* Pista "Desliza para mirar" (celular vertical, primera visita) */
+.look-hint {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translateX(-50%);
+  z-index: 45;
+  pointer-events: none;
+  padding: 8px 14px;
+  font: 14px/1.2 'DotGothic16', monospace;
+  color: var(--white);
+  background: rgba(11, 16, 38, 0.85);
+  border: 2px solid var(--white);
+  box-shadow: 3px 3px 0 var(--orange);
+  white-space: nowrap;
+  animation: look-hint-in 0.3s steps(3) both;
+}
+.look-hint__arrow {
+  display: inline-block;
+  color: var(--orange);
+  animation: look-hint-nudge 1.2s ease-in-out infinite;
+}
+.look-hint__arrow:last-child {
+  animation-direction: reverse;
+}
+@keyframes look-hint-nudge {
+  50% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes look-hint-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .look-hint,
+  .look-hint__arrow {
+    animation: none;
+  }
+}
+
+/* Móvil en apaisado con la consola abierta: fuera lo que tapa las pantallas */
+.rotate-hint {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud.hud--console-on {
+    display: none;
+  }
+  .rotate-hint {
+    display: block;
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 50;
+    margin: 0;
+    max-width: 150px;
+    padding: 6px 8px;
+    font: 12px/1.3 'DotGothic16', monospace;
+    color: var(--white);
+    background: rgba(11, 16, 38, 0.85);
+    border: 2px solid var(--white);
+    pointer-events: none;
+  }
+  .console-close {
+    left: max(16px, env(safe-area-inset-left));
+  }
 }

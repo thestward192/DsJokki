@@ -26,20 +26,25 @@ export function Hud({ onSimple }: { onSimple: () => void }) {
   const set = useSettingsStore((s) => s.set)
   const say = useRoomStore((s) => s.say)
   const [optionsOpen, setOptionsOpen] = useState(false)
+  // En pantallas estrechas las redes van plegadas tras un botón "REDES"
+  const [socialOpen, setSocialOpen] = useState(false)
 
   // En celular con la consola abierta, la esquina inferior es de los botones A/B
   const hideBottom = isMobile && consoleOn
 
   return (
     <>
-      <nav className="hud hud--top-left" aria-label="Tienda">
+      <nav className={`hud hud--top-left${consoleOn ? ' hud--console-on' : ''}`} aria-label="Tienda">
         <a className="hud-btn hud-btn--shop" href={SHOP_URL} target="_blank" rel="noopener noreferrer">
           <PixelIcon name="tienda" size={18} />
           <span>SHOP</span>
         </a>
       </nav>
 
-      <nav className="hud hud--top-right" aria-label="Redes sociales">
+      <nav className={`hud hud--top-right${socialOpen ? ' is-open' : ''}${consoleOn ? ' hud--console-on' : ''}`} aria-label="Redes sociales">
+        <button className="hud-btn hud-btn--social-toggle" aria-expanded={socialOpen} onClick={() => setSocialOpen((o) => !o)}>
+          REDES {socialOpen ? '▴' : '▾'}
+        </button>
         {socials.map((s) =>
           isAvailable(s.url) ? (
             <a key={s.id} className="hud-btn hud-btn--social" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (${s.handle})`} title={s.label}>

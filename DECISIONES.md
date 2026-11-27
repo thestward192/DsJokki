@@ -462,3 +462,23 @@ Nuevo componente `room/JapanDecor.tsx` (procedural y original; un subcomponente 
   - Stickers → STICKERPACK.
   - Peluche → Peluche Pamaru.
 - **Versión simple**: la lista de la tienda muestra el precio o "Agotado" y enlaza a cada producto.
+
+---
+
+## Experiencia en celular (petición del cliente: "que no se pierda la experiencia en el teléfono")
+
+Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritorio.
+- **Mirar alrededor** (`scene/lookAround.ts`, `CameraRig`):
+  - En pantallas verticales solo cabía el centro (mesa y ventanal); el estante, el perchero, los pósters, los farolillos, la guitarra y el rincón de Twitch quedaban fuera.
+  - Ahora, **deslizando el dedo** a los lados, la cámara gira hasta ±30° y se ven los dos lados de la habitación, con un movimiento suave.
+  - Tras un arrastre se anula el "toque" que dispara el navegador, para no activar objetos sin querer. Al abrir la consola el giro vuelve a 0.
+  - Pista **"◀ Desliza para mirar ▶"** la primera vez (`ui/LookHint.tsx`): 7 s o hasta el primer deslizamiento, y se recuerda.
+- **Encuadre según la forma de la pantalla** (`roomPoseFor`): vertical → pose de celular; apaisada (también un móvil girado) → la de escritorio. Antes, un móvil en apaisado usaba la pose vertical con un ángulo enorme que veía fuera de la habitación. En apaisado la consola enseña la cruceta y los botones.
+- **Móvil en apaisado con la consola abierta**: las pantallas ocupan el 97 % del alto, se ocultan los botones de arriba (SHOP y redes) y aparece la nota "↻ En vertical se ve más grande", porque en una pantalla de ~360 px de alto las pantallas de la consola quedan pequeñas.
+- **Redes plegadas** en pantallas de ≤480 px: un solo botón "REDES ▾" que despliega la lista. Antes eran 2 filas de botones que tapaban el ventanal.
+- **Rendimiento con la consola abierta** (`scene/RenderThrottle.tsx`, todos los dispositivos):
+  - Con la consola encendida, la cámara está quieta y la interfaz de las pantallas es HTML, así que redibujar la habitación 60 veces por segundo no aporta nada. Se pasa a `frameloop="demand"`.
+  - Va a tope mientras hay animaciones (cámara, tapa, botones) o justo después de pulsar algo, y si no, ~5 veces por segundo.
+  - Medido en el navegador de pruebas: unas **17 veces menos redibujados** que en la vista de la habitación.
+  - El monitor de calidad se pausa mientras tanto, para que no baje la calidad creyendo que el aparato va lento.
+  - Esto también es la base para el juego: mientras se juegue, la GPU queda libre.

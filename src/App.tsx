@@ -9,6 +9,7 @@ import { Hud } from './ui/Hud'
 import { RoomDialog } from './ui/RoomDialog'
 import { LoadingScreen } from './ui/LoadingScreen'
 import { ConsoleOpener } from './ui/ConsoleOpener'
+import { LookHint } from './ui/LookHint'
 import { hasWebGL, SimplePage } from './ui/SimplePage'
 
 applyDemoIds()
@@ -47,6 +48,7 @@ function Room3D() {
         <Experience />
       </Suspense>
       <ConsoleOpener />
+      <LookHint />
       <Hud onSimple={() => goTo(true)} />
       <PlayerHost />
       <ConsoleCloseButton />

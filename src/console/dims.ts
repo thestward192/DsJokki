@@ -89,7 +89,8 @@ function framePoints(withControls: boolean): THREE.Vector3[] {
 const probe = new THREE.PerspectiveCamera()
 const tmp = new THREE.Vector3()
 
-export function consolePose(aspect: number, fovDeg: number, mobile: boolean) {
+/** compact = pantalla baja (móvil en apaisado): se aprovecha casi todo el alto. */
+export function consolePose(aspect: number, fovDeg: number, mobile: boolean, compact = false) {
   const pts = framePoints(false)
   const target = SCREEN_CENTERS.top.clone().lerp(SCREEN_CENTERS.bottom, 0.5)
   probe.fov = fovDeg
@@ -99,7 +100,7 @@ export function consolePose(aspect: number, fovDeg: number, mobile: boolean) {
   probe.updateProjectionMatrix()
   // Ocupación objetivo (NDC): un pequeño margen para que nada quede pegado al borde.
   // (el botón CERRAR va a un lado en pantallas apaisadas, no encima)
-  const fill = mobile ? 0.95 : 0.93
+  const fill = mobile ? 0.95 : compact ? 0.97 : 0.93
   let dist = 0.7
   // Ajuste iterativo con la perspectiva real (los puntos cercanos se ven más grandes)
   for (let k = 0; k < 12; k++) {

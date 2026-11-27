@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useBootStore } from '../store/useBootStore'
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei'
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import { palette } from '../data/palette'
 import { useAppStore, useQualityPreset, type Quality } from '../store/useAppStore'
-import { CameraRig, CAMERA_POSES } from './CameraRig'
+import { CameraRig, roomPoseFor } from './CameraRig'
+import { RenderThrottle } from './RenderThrottle'
 import { Effects } from './Effects'
 import { Lights } from './Lights'
 import { City } from '../city/City'
@@ -54,8 +55,9 @@ function FirstFrame() {
 export function Experience() {
   useEffect(() => useBootStore.getState().set({ sceneLoaded: true }), [])
   const preset = useQualityPreset()
-  const isMobile = useAppStore((s) => s.isMobile)
-  const pose = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
+  const pose = roomPoseFor(window.innerWidth / Math.max(1, window.innerHeight))
+  // Con la consola abierta se redibuja menos: el monitor de calidad se pausa
+  const [throttled, setThrottled] = useState(false)
 
   return (
     <Canvas
@@ -71,7 +73,8 @@ export function Experience() {
     >
       <color attach="background" args={[palette.nightDeep]} />
 
-      <QualityMonitor />
+      {!throttled && <QualityMonitor />}
+      <RenderThrottle onThrottle={setThrottled} />
       <AdaptiveDpr pixelated />
 
       <FirstFrame />

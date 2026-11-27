@@ -7,6 +7,7 @@ import { consolePose as fitConsole } from '../console/dims'
 import { useGyroscope } from '../hooks/useGyroscope'
 import { useAppStore } from '../store/useAppStore'
 import { isFocused, useConsoleStore } from '../store/useConsoleStore'
+import { look, useLookAroundGestures } from './lookAround'
 
 /**
  * Encuadres base (DESIGN §4 y §9.2). La mesa está en y≈0.75, la consola
@@ -19,7 +20,18 @@ export const CAMERA_POSES = {
   mobile: { position: new THREE.Vector3(0, 1.9, 2.3), target: new THREE.Vector3(0, 1.24, -0.7), fov: 62 },
 }
 
+/**
+ * Encuadre de la habitación según la FORMA de la pantalla (no el aparato):
+ * vertical → pose de celular; apaisada (también un móvil girado) → la de
+ * escritorio, que en apaisado ve toda la habitación sin deformarse.
+ */
+export const roomPoseFor = (aspect: number) => (aspect < 1 ? CAMERA_POSES.mobile : CAMERA_POSES.desktop)
+
+/** Giro máximo al mirar alrededor en vertical: hasta ver el estante y el perchero. */
+const LOOK_LIMIT = THREE.MathUtils.degToRad(30)
+
 const MAX_ROT = THREE.MathUtils.degToRad(3) // ±3° de giro
+const UP = new THREE.Vector3(0, 1, 0)
 const MAX_POS = 0.15 // ±0.15 de posición
 
 /**
@@ -41,11 +53,22 @@ export function CameraRig() {
   const offTarget = useRef(new THREE.Vector3())
   const first = useRef(true)
 
-  const room = isMobile ? CAMERA_POSES.mobile : CAMERA_POSES.desktop
-  // El encuadre de la consola depende del tamaño de la ventana (pantallas lo más grandes posible)
   const width = useThree((s) => s.size.width)
   const height = useThree((s) => s.size.height)
-  const consolePose = useMemo(() => fitConsole(width / Math.max(1, height), room.fov, isMobile), [width, height, room.fov, isMobile])
+  const gl = useThree((s) => s.gl)
+  const aspect = width / Math.max(1, height)
+  const portrait = aspect < 1
+  const room = roomPoseFor(aspect)
+  // El encuadre de la consola depende del tamaño de la ventana (pantallas lo más grandes posible).
+  // En vertical solo caben las pantallas; en apaisado también la cruceta y los botones.
+  const compact = !portrait && height < 500
+  const consolePose = useMemo(() => fitConsole(aspect, room.fov, portrait, compact), [aspect, room.fov, portrait, compact])
+
+  // Deslizar para mirar alrededor (vertical, consola cerrada). Un ancho de pantalla ≈ su campo de visión.
+  const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(room.fov) / 2) * aspect)
+  useLookAroundGestures(gl.domElement, portrait && !focused, (hfov / Math.max(1, width)) * 1.2, LOOK_LIMIT)
+  const yaw = useRef(0)
+  const lookDir = useRef(new THREE.Vector3())
 
   // FOV según dispositivo
   useEffect(() => {
@@ -97,7 +120,11 @@ export function CameraRig() {
     easing.damp3(offTarget.current, [p.x * reach, p.y * reach * 0.6, 0], 0.35, delta)
 
     camera.position.copy(basePos.current).add(offPos.current)
-    camera.lookAt(baseTarget.current.x + offTarget.current.x, baseTarget.current.y + offTarget.current.y, baseTarget.current.z + offTarget.current.z)
+    // Mirar alrededor: gira el punto de mira alrededor de la cámara (vuelve a 0 con la consola)
+    yaw.current = THREE.MathUtils.damp(yaw.current, focused ? 0 : look.yaw, reducedMotion ? 20 : 6, delta)
+    lookDir.current.set(baseTarget.current.x + offTarget.current.x, baseTarget.current.y + offTarget.current.y, baseTarget.current.z + offTarget.current.z).sub(camera.position)
+    if (yaw.current !== 0) lookDir.current.applyAxisAngle(UP, yaw.current)
+    camera.lookAt(lookDir.current.add(camera.position))
   })
 
   return null
