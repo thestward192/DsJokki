@@ -866,3 +866,24 @@
   width: 46px !important;
   height: 46px !important;
 }
+
+/* Premio del juego: billete a Tokio */
+.os-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px 6px 10px;
+  background: #f4efe2;
+  color: #1a1f3d;
+  border: 2px solid var(--os-fg);
+  border-right: 6px dashed #e8642c;
+  text-align: left;
+  min-width: 220px;
+}
+.os-ticket .os-dim {
+  color: #3d6fd8;
+}
+.os-ticket__head {
+  color: #e8642c;
+  letter-spacing: 0.06em;
+}

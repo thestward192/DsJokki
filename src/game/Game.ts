@@ -3,6 +3,8 @@ import { getSprites, HEAD_H, HEAD_W, type Sprites } from './sprites'
 import { sampleBeat } from '../player/beat'
 import { LEVELS, ROWS, T, TILE, type EnemyKind, type LevelData } from './levels'
 import { loadBest, loadUnlocked, saveBest, saveUnlocked, useGameStore } from './useGameStore'
+import { Boss } from './boss'
+import { checkReward, rewardUnlocked, totalNotes } from './reward'
 
 /*
  * PAMARU · Rumbo a Tokio — motor del juego (canvas 2D, sin dependencias).
@@ -147,6 +149,7 @@ export class Game {
   // Tren: bocas de túnel que se acercan (coordenadas del nivel) y cuáles ya salieron
   private beams: { x: number; w: number; bottom: number }[] = []
   private tunnelsFired: boolean[] = []
+  private boss: Boss | null = null
 
   // Mundo
   private enemies: Enemy[] = []
@@ -180,10 +183,21 @@ export class Game {
     this.lv = LEVELS[this.levelIndex]
     const neon = this.lv.theme === 'neon'
     const train = this.lv.theme === 'train'
-    this.farCanvas = train ? this.makeSkyline(0.25, '#141c44', '#28366e', 41, 90, 160) : neon ? this.makeSkyline(0.4, '#1a1240', '#4a2a7a', 7, 60, 120) : this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
-    this.nearCanvas = train ? this.makeSkyline(0.45, '#0d1230', '#1d2a5c', 53, 30, 70) : neon ? this.makeSkyline(0.7, '#120c30', '#2a1a55', 29, 50, 110, true) : this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
+    const storm = this.lv.theme === 'storm'
+    this.farCanvas = storm ? this.makeSkyline(0.3, '#0e1230', '#1c2350', 61, 70, 140) : train ? this.makeSkyline(0.25, '#141c44', '#28366e', 41, 90, 160) : neon ? this.makeSkyline(0.4, '#1a1240', '#4a2a7a', 7, 60, 120) : this.makeSkyline(0.35, '#16204a', '#24357a', 11, 70, 130)
+    this.nearCanvas = storm ? this.makeSkyline(0.55, '#090d24', '#141a3c', 67, 40, 100) : train ? this.makeSkyline(0.45, '#0d1230', '#1d2a5c', 53, 30, 70) : neon ? this.makeSkyline(0.7, '#120c30', '#2a1a55', 29, 50, 110, true) : this.makeSkyline(0.6, '#0f1640', '#1a2660', 23, 40, 100)
     this.reset(true)
-    useGameStore.setState({ status: 'intro', levelIndex: this.levelIndex, levelCount: LEVELS.length, unlocked: loadUnlocked(), hasNext: false })
+    useGameStore.setState({
+      status: 'intro',
+      levelIndex: this.levelIndex,
+      levelCount: LEVELS.length,
+      unlocked: loadUnlocked(),
+      hasNext: false,
+      isBoss: !!this.lv.boss,
+      allNotes: totalNotes(),
+      rewardUnlocked: rewardUnlocked(),
+      newReward: false,
+    })
   }
 
   /* ───────────── Ciclo de vida ───────────── */
@@ -302,6 +316,7 @@ export class Game {
       this.time = 0
       this.boxNotesGot = 0
       this.tunnelsFired = lv.tunnels.map(() => false)
+      this.boss = lv.boss ? this.makeBoss() : null
       this.scanDynamic()
       this.renderLevel()
     }
@@ -429,6 +444,7 @@ export class Game {
     this.checkSpikes()
     this.updateTunnels(dt)
     this.updateEnemies(dt)
+    this.boss?.update(dt)
     this.updateEco(dt)
     this.collect()
 
@@ -513,6 +529,34 @@ export class Game {
   }
 
 /* ───────────── Túneles (nivel del tren) ───────────── */
+
+/** El jefe recibe solo lo que necesita del juego (sin acceso directo al motor) */
+  private makeBoss() {
+    return new Boss({
+      player: () => ({ x: this.x, y: this.y, h: this.ph, vy: this.vy, stomping: this.stomping, invuln: this.invuln > 0 }),
+      hurtPlayer: (fromX) => {
+        if (this.invuln > 0) return
+        this.damage(false)
+        this.vx = (this.x < fromX ? -1 : 1) * 120
+        this.vy = -140
+      },
+      bouncePlayer: () => {
+        this.vy = -P.bounce
+        this.stomping = false
+        this.puffs = 0
+      },
+      spawnCloud: (x, y) => {
+        this.enemies.push({ kind: 'cloud', x, y, vy: 0, grounded: false, hop: 0, x0: x, range: 3 * TILE, dir: 1, alive: true, t: 0 })
+      },
+      shake: (t) => {
+        if (!this.reducedMotion) this.shake = Math.max(this.shake, t)
+      },
+      defeated: () => this.win(),
+      arenaW: this.lv.cols * TILE,
+      groundY: 10 * TILE,
+      reducedMotion: this.reducedMotion,
+    })
+  }
 
   /** Los túneles por delante del punto de reaparición vuelven a salir */
   private resetTunnels() {
@@ -745,6 +789,10 @@ export class Game {
     w.x += w.dir * 170 * dt
     w.life -= dt
     for (const e of this.enemies) if (e.alive && Math.abs(e.x - w.x) < 14 && Math.abs(this.enemyCenterY(e) - w.y) < 14) this.killEnemy(e)
+    if (this.boss?.hitBy(w.x, w.y)) {
+      this.eco = null
+      return
+    }
     const cx = Math.floor(w.x / TILE)
     const cy = Math.floor(w.y / TILE)
     const t = tileAt(this.lv, this.tiles, cx, cy)
@@ -771,6 +819,7 @@ export class Game {
         this.sparkle(c.x, c.y - 12)
       }
     }
+    if (this.lv.boss) return
     const g = this.lv.goal
     const gx = (g.x + 0.5) * TILE
     const gy = (g.y + 0.5) * TILE
@@ -802,7 +851,18 @@ export class Game {
     const best = saveBest(this.levelIndex, this.time, notes)
     // Desbloquea el siguiente nivel
     saveUnlocked(this.levelIndex + 2)
-    useGameStore.setState({ status: 'won', best, notes, time: Math.floor(this.time), unlocked: loadUnlocked(), hasNext: this.levelIndex + 1 < LEVELS.length })
+    const newReward = checkReward()
+    useGameStore.setState({
+      status: 'won',
+      best,
+      notes,
+      time: Math.floor(this.time),
+      unlocked: loadUnlocked(),
+      hasNext: this.levelIndex + 1 < LEVELS.length,
+      allNotes: totalNotes(),
+      rewardUnlocked: rewardUnlocked(),
+      newReward,
+    })
   }
 
   /* ───────────── Partículas ───────────── */
@@ -1108,7 +1168,7 @@ export class Game {
     // Meta: pieza del billete
     const goal = this.lv.goal
     const gb = Math.round(Math.sin(this.clock * 2) * 3)
-    g.drawImage(S.ticket, Math.round((goal.x + 0.5) * TILE + ox - 7), Math.round((goal.y + 0.5) * TILE - 4 + gb))
+    if (!this.lv.boss) g.drawImage(S.ticket, Math.round((goal.x + 0.5) * TILE + ox - 7), Math.round((goal.y + 0.5) * TILE - 4 + gb))
     // Enemigos
     for (const e of this.enemies) {
       if (!e.alive) continue
@@ -1138,6 +1198,7 @@ export class Game {
     // Pamaru (parpadea si es invulnerable)
     if (!(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0)) this.drawPamaru(g, ox)
     if (this.beams.length) this.drawTunnels(g, ox)
+    this.boss?.draw(g, ox, this.clock)
     // Partículas
     for (const p of this.particles) {
       g.globalAlpha = Math.max(0, p.life / p.max)

@@ -6,6 +6,7 @@ import { useAppStore } from '../../../store/useAppStore'
 import { currentQualityOption, SETTINGS_ROWS, useOsStore, type AppId, type SettingsRow } from '../../../store/useOsStore'
 import { CONSOLE_COLORS, useSettingsStore } from '../../../store/useSettingsStore'
 import { PixelIcon } from '../PixelIcon'
+import { rewardUnlocked, totalNotes } from '../../../game/reward'
 import { FullscreenButton, GameControls, GameHud, GameMessage, PauseButton, useGameKeys } from '../../../game/GameUi'
 
 /** Cabecera de cada app: barra fija arriba con el título y el botón B (volver). */
@@ -251,6 +252,23 @@ function SecretView() {
     const id = window.setInterval(() => setWink((w) => !w), 1400)
     return () => window.clearInterval(id)
   }, [reduced])
+  // Premio del juego de Pamaru (21 notas): el billete a Tokio completo
+  if (rewardUnlocked()) {
+    return (
+      <>
+        <AppHeader title={copy.secret.title} />
+        <div className="os-center os-secret">
+          <div className="os-ticket" aria-label={copy.secret.rewardTitle}>
+            <span className="os-ticket__head">✈ {copy.secret.rewardTitle}</span>
+            <span>PAMARU → 東京</span>
+            <span className="os-dim">ASIENTO 21 · ♪ 21/21</span>
+          </div>
+          <p className="os-small">{copy.secret.rewardText}</p>
+          <p className="os-small os-dim">{copy.secret.rewardColor}</p>
+        </div>
+      </>
+    )
+  }
   return (
     <>
       <AppHeader title={copy.secret.title} />
@@ -258,6 +276,7 @@ function SecretView() {
         <PixelIcon name={wink ? 'gatoWink' : 'gato'} size={64} title="El gato te guiña un ojo" />
         <p className="os-big">{copy.secret.soon}</p>
         <p className="os-dim">{copy.secret.teaser}</p>
+        <p className="os-small os-dim">{copy.secret.progress(totalNotes())}</p>
       </div>
     </>
   )

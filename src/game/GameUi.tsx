@@ -73,9 +73,11 @@ export function GameHud() {
           <i key={i} className={i < hearts ? 'is-full' : ''} />
         ))}
       </span>
-      <span aria-label={`${notes} de ${total} notas`}>
-        ♪ {notes}/{total}
-      </span>
+      {total > 0 && (
+        <span aria-label={`${notes} de ${total} notas`}>
+          ♪ {notes}/{total}
+        </span>
+      )}
       <span>{formatClock(time)}</span>
     </div>
   )
@@ -93,19 +95,22 @@ export function GameMessage() {
   const notes = useGameStore((s) => s.notes)
   const total = useGameStore((s) => s.totalNotes)
   const time = useGameStore((s) => s.time)
+  const isBoss = useGameStore((s) => s.isBoss)
+  const allNotes = useGameStore((s) => s.allNotes)
+  const reward = useGameStore((s) => s.rewardUnlocked)
+  const newReward = useGameStore((s) => s.newReward)
   if (status === 'playing') return null
   return (
     <div className="game-msg" aria-live="polite">
       {status === 'intro' && (
         <>
-          <p className="game-msg__title">
-            NIVEL {levelIndex + 1} · {level}
-          </p>
+          <p className="game-msg__title">{isBoss ? copy.juego.bossIntro : `NIVEL ${levelIndex + 1} · ${level}`}</p>
+          {isBoss && <p className="game-msg__small">{copy.juego.bossTip}</p>}
           {levelIndex === 1 && <p className="game-msg__small">{copy.juego.rhythm}</p>}
           {levelIndex === 2 && <p className="game-msg__small">{copy.juego.crouch}</p>}
           <p className="os-blink">{copy.juego.intro}</p>
           {Math.min(unlocked, levelCount) > 1 && <p className="game-msg__small">{copy.juego.pick}</p>}
-          {best && (
+          {best && !isBoss && (
             <p className="game-msg__small">
               {copy.juego.best}: ♪ {best.notes}/{total} · {formatClock(best.time)}
             </p>
@@ -116,11 +121,11 @@ export function GameMessage() {
       {status === 'gameover' && <p>{copy.juego.gameover}</p>}
       {status === 'won' && (
         <>
-          <p className="game-msg__title">{copy.juego.won}</p>
-          <p>
-            ♪ {notes}/{total} · {formatClock(time)}
-          </p>
-          {!hasNext && <p className="game-msg__small">{copy.juego.soon}</p>}
+          <p className="game-msg__title">{isBoss ? copy.juego.final : copy.juego.won}</p>
+          <p>{isBoss ? formatClock(time) : `♪ ${notes}/${total} · ${formatClock(time)}`}</p>
+          {(isBoss || newReward) && <p className="game-msg__small">{copy.juego.total(allNotes, 21)}</p>}
+          {newReward && <p className="game-msg__title">{copy.juego.rewardNew}</p>}
+          {isBoss && !reward && <p className="game-msg__small">{copy.juego.rewardHint}</p>}
           <p className="os-blink">{hasNext ? copy.juego.next : copy.juego.again}</p>
         </>
       )}

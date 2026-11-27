@@ -9,6 +9,7 @@ import { useConsoleStore } from './useConsoleStore'
 import { usePlayerStore } from './usePlayerStore'
 import { getGame } from '../game/Game'
 import { useGameStore } from '../game/useGameStore'
+import { rewardUnlocked } from '../game/reward'
 import { loadSecretUnlocked, saveSecretUnlocked, SECRET_CODE } from '../data/secret'
 import { CONSOLE_COLORS, useSettingsStore, type ConsoleColor } from './useSettingsStore'
 
@@ -103,7 +104,8 @@ function changeSetting(row: SettingsRow, dir: number) {
   const cycle = <T,>(list: T[], current: T) => list[(list.indexOf(current) + dir + list.length) % list.length]
   switch (row) {
     case 'color':
-      s.set('consoleColor', cycle(COLOR_KEYS, s.consoleColor))
+      // El color Pamaru es el premio del juego: solo entra en el ciclo si se ganó
+      s.set('consoleColor', cycle(COLOR_KEYS.filter((k) => k !== 'pamaru' || rewardUnlocked()), s.consoleColor))
       break
     case 'sfx':
       s.set('sfx', !s.sfx)
@@ -460,4 +462,9 @@ export const useOsStore = create<OsState>((set, get) => {
       if (b === 'A') confirmInApp(view, index)
     },
   }
+})
+
+// Premio del juego (21 notas): desbloquea también la app ??? sin la combinación
+useGameStore.subscribe((s, prev) => {
+  if (s.newReward && !prev.newReward) useOsStore.setState({ secretUnlocked: true })
 })

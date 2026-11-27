@@ -23,6 +23,13 @@ interface GameHud {
   /** Segundos enteros */
   time: number
   best: { time: number; notes: number } | null
+  /** Récord de notas sumando los 3 niveles y si el premio está desbloqueado */
+  allNotes: number
+  rewardUnlocked: boolean
+  /** El premio se acaba de conseguir en esta partida */
+  newReward: boolean
+  /** Nivel del jefe */
+  isBoss: boolean
   /** Pantalla completa abierta */
   fullscreen: boolean
   setFullscreen: (v: boolean) => void
@@ -41,6 +48,10 @@ export const useGameStore = create<GameHud>((set) => ({
   totalNotes: 7,
   time: 0,
   best: null,
+  allNotes: 0,
+  rewardUnlocked: false,
+  newReward: false,
+  isBoss: false,
   fullscreen: false,
   setFullscreen: (v) => set({ fullscreen: v }),
 }))

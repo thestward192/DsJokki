@@ -544,3 +544,21 @@ Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritor
 - **Viento**: mientras flota inflado en el tren, Pamaru retrocede un poco, así que los saltos largos cuestan más.
 - **Contenido**: 7 notas (una en caja), 2 farolillos, paraguas y nubes. En la pantalla de inicio, una pista: "¡Túneles! Mantén ▼ en el suelo para agacharte".
 - **Siguiente fase**: el jefe "El Gran Bajón" y el premio en ??? con las 21 notas.
+
+## Juego — Fase 4: jefe final "El Gran Bajón" y premio de las 21 notas
+
+- **Jefe** (`src/game/boss.ts`, nivel 4 en `levels.ts`): una nube de tormenta gigante, original, con cara triste que se enfada en la última fase.
+  - El escenario es un tejado de 20 casillas con dos cornisas. Arriba se ve una **barra de vida de 9 golpes** (rosa, amarillo, rojo).
+  - **Fase 1** (9–7): va de lado a lado, suelta 3 gotas y cada ~6 s **baja a ras del tejado**.
+  - **Fase 2** (6–4): más rápido y con **rayos**: una columna parpadea 0,9 s en el sitio de Pamaru y luego cae el rayo.
+  - **Fase 3** (3–1): cara enfadada, más rápido, a veces 2 rayos y llama a **nubecitas de bajón** (hasta 4).
+  - **Cómo se le golpea**: con el **eco** (inflado + ▼) a cualquier altura, o con un **pisotón** cuando baja. Chocar con él de lado, con las gotas o con los rayos quita un corazón.
+  - Tras cada golpe parpadea 1 s y vuelve arriba. Al vencerlo se desvanece y sale el final: **"¡Pamaru llegó a Tokio!"**.
+  - El jefe recibe del motor solo una pequeña interfaz (`BossApi`) y no lo toca directamente.
+- **Premio** (`src/game/reward.ts`): al sumar **21 notas** con los récords de los 3 niveles (7+7+7):
+  - Se desbloquea la app **???** (como con la combinación secreta) y en ella aparece el **"BILLETE A TOKIO"** completo: PAMARU → 東京, asiento 21, ♪ 21/21.
+  - Se añade el **color de consola "Pamaru"** (azul gelatina) en AJUSTES. Antes de ganarlo no aparece en el ciclo de colores.
+  - En la pantalla final se muestran las notas totales y, si se acaba de conseguir, "¡PREMIO! Mira en la app ??? y en AJUSTES".
+  - Mientras no se tenga el premio, la app ??? muestra el progreso: "Juego de Pamaru: n/21 notas".
+- **Interfaz**: en el jefe no se muestran notas en el marcador. Hay una pantalla de inicio propia ("JEFE FINAL · El Gran Bajón" con un consejo) y se desbloquea al pasar el nivel 3.
+- **Pendiente del cliente**: el contenido exclusivo de ??? sigue PENDIENTE. Por ahora el premio del juego es su contenido cuando se gana; el "Próximamente…" queda para quien llega solo con la combinación.

@@ -72,7 +72,12 @@ export const copy = {
     fullscreen: 'PANTALLA COMPLETA',
     exitFull: 'SALIR',
     help: '◀ ▶ moverse · A saltar (otra vez: inflarse) · ▼ agacharse / pisotón / soltar eco',
-    soon: 'Jefe final: El Gran Bajón — próximamente',
+    bossIntro: 'JEFE FINAL · El Gran Bajón',
+    bossTip: 'Pisotón cuando baje o eco (inflado + ▼). ¡Ojo con los rayos!',
+    final: '¡Pamaru llegó a Tokio!',
+    total: (n: number, of: number) => `Notas de los 3 niveles: ${n}/${of}`,
+    rewardNew: '¡PREMIO! Mira en la app ??? y en AJUSTES',
+    rewardHint: 'Consigue las 21 notas para el premio secreto',
     crouch: '¡Túneles! Mantén ▼ en el suelo para agacharte',
     next: 'A: siguiente nivel',
     pick: '◀ ▶ elegir nivel',
@@ -133,6 +138,10 @@ export const copy = {
 
   // App ??? (fase 10). PENDIENTE: contenido exclusivo que defina el cliente
   secret: {
+    rewardTitle: 'BILLETE A TOKIO',
+    rewardText: '21/21 notas. Pamaru ya tiene su billete completo.',
+    rewardColor: 'Nuevo color de consola: PAMARU (en AJUSTES)',
+    progress: (n: number) => `Juego de Pamaru: ${n}/21 notas`,
     unlocked: '¡CÓDIGO ACEPTADO! Has abierto ???. Eres de los míos.',
     again: 'Ya lo habías abierto, pero me gusta que lo intentes otra vez.',
     title: '???',

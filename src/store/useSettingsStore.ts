@@ -9,6 +9,8 @@ export const CONSOLE_COLORS = {
   naranja: { label: 'Naranja', color: palette.orange },
   rosa: { label: 'Rosa neón', color: palette.neonPink },
   blanco: { label: 'Blanco', color: palette.white },
+  /** Premio del juego (21 notas): solo aparece en AJUSTES cuando se consigue */
+  pamaru: { label: 'Pamaru', color: '#8fd0f5' },
 } as const
 
 export type ConsoleColor = keyof typeof CONSOLE_COLORS

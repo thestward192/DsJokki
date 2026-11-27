@@ -30,7 +30,7 @@ export const T = {
 } as const
 export type TileType = (typeof T)[keyof typeof T]
 
-export type Theme = 'rooftops' | 'neon' | 'train'
+export type Theme = 'rooftops' | 'neon' | 'train' | 'storm'
 export type CarStyle = 'passenger' | 'container' | 'flat' | 'loco'
 export type EnemyKind = 'cloud' | 'umbrella'
 
@@ -47,6 +47,8 @@ export interface LevelData {
   /** Nivel del tren: vagones (para pintarlos) y columnas donde se acerca un túnel */
   cars: { x0: number; x1: number; top: number; style: CarStyle }[]
   tunnels: number[]
+  /** Nivel del jefe final: no hay meta, se gana venciendo a El Gran Bajón */
+  boss?: boolean
 }
 
 export function build(cols: number, name: string, theme: Theme, draw: (api: ReturnType<typeof makeApi>) => void): LevelData {
@@ -341,4 +343,21 @@ export const LEVEL3: LevelData = build(170, 'El último tren', 'train', (L) => {
   L.goal(165, 5)
 })
 
-export const LEVELS: LevelData[] = [LEVEL1, LEVEL2, LEVEL3]
+/*
+ * Jefe final — El Gran Bajón. Un tejado de una pantalla y media con dos
+ * cornisas para ganar altura. Sin notas: se gana venciéndolo.
+ */
+export const BOSS: LevelData = {
+  ...build(20, 'El Gran Bajón', 'storm', (L) => {
+    L.start(3, 10)
+    L.ground(0, 19, 10)
+    L.ledge(3, 5, 7)
+    L.ledge(14, 16, 7)
+    L.goal(-10, -10)
+  }),
+  boss: true,
+}
+
+export const LEVELS: LevelData[] = [LEVEL1, LEVEL2, LEVEL3, BOSS]
+/** Niveles con notas (el premio pide las 21) */
+export const NOTE_LEVELS = 3
