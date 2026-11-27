@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { copy } from '../../../data/copy'
-import { products, socials } from '../../../data/links'
+import { formatPrice, products, socials } from '../../../data/links'
 import { album, isAvailable as isAvailableUrl, songs } from '../../../data/songs'
 import { useAppStore } from '../../../store/useAppStore'
 import { currentQualityOption, SETTINGS_ROWS, useOsStore, type AppId, type SettingsRow } from '../../../store/useOsStore'
@@ -106,8 +106,8 @@ function TiendaView() {
         label="Productos"
         items={products.map((p) => (
           <>
-            <span className="os-swatch" style={{ background: p.color }} aria-hidden="true" />
             <span className="os-row__title">{p.name}</span>
+            <span className={`os-row__meta${p.soldOut ? ' os-soldout' : ''}`}>{p.soldOut ? copy.tienda.soldOut : formatPrice(p)}</span>
           </>
         ))}
       />

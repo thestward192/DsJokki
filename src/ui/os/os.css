@@ -689,3 +689,61 @@
   background: var(--os-accent) !important;
 }
 
+
+/* ───────────── TIENDA: catálogo real ───────────── */
+.os-soldout {
+  color: var(--os-accent) !important;
+}
+.os-shop {
+  align-items: center;
+}
+.os-product--photo {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  background: #f4efe2;
+  overflow: hidden;
+}
+.os-product--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.os-product--photo.is-soldout img {
+  filter: grayscale(1) brightness(0.7);
+}
+.os-product__stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  padding: 1px 6px;
+  border: 2px solid var(--os-accent);
+  color: var(--os-accent);
+  background: rgba(11, 16, 38, 0.85);
+  font-size: var(--os-fs-small);
+  letter-spacing: 0.06em;
+}
+.os-shop__name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.os-shop__price {
+  color: var(--os-accent);
+  font-size: calc(var(--os-fs) * 1.15);
+}
+.os-variant {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 3px;
+  border: 1px solid var(--os-dim);
+  color: var(--os-fg);
+}
+.os-variant.is-out {
+  opacity: 0.45;
+  text-decoration: line-through;
+}

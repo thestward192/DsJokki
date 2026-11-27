@@ -1,0 +1,188 @@
+{
+  "shop": "https://www.jokkishop.com",
+  "currency": "EUR",
+  "syncedAt": "2026-11-27",
+  "products": [
+    {
+      "id": "117635694",
+      "name": "Solo necesitaba ir a Japón",
+      "price": 24.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/solo-necesitaba-ir-a-jap%C3%B3n",
+      "image": "https://assets.bigcartel.com/product_images/418947768/CD+Juego.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Merch",
+        "Music"
+      ]
+    },
+    {
+      "id": "117635700",
+      "name": "Peluche Pamaru",
+      "price": 9.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/peluche-pamaru",
+      "image": "https://assets.bigcartel.com/product_images/418947756/Pamaru+Peluche.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "117635916",
+      "name": "PACK DE LLAVEROS ACRÍLICOS — JOKKI & PAMARU",
+      "price": 4.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/llaveros-ac",
+      "image": "https://assets.bigcartel.com/product_images/418947612/Llaveros+Metracrilato.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "117635853",
+      "name": "Camiseta de bajón",
+      "price": 9.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/camiseta-de-baj%C3%B3n",
+      "image": "https://assets.bigcartel.com/product_images/418947627/Camiseta+Baj%C3%B3n.png?auto=format&fit=max&w=360&h=360",
+      "variants": [
+        {
+          "name": "S",
+          "soldOut": false
+        },
+        {
+          "name": "M",
+          "soldOut": true
+        },
+        {
+          "name": "L",
+          "soldOut": true
+        }
+      ],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "117635736",
+      "name": "STICKERPACK",
+      "price": 2.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/stickerpack",
+      "image": "https://assets.bigcartel.com/product_images/418947633/Stickers.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "110350203",
+      "name": "Vinilo JOKKI: The acoustic live sessions",
+      "price": 14.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/vinilo",
+      "image": "https://assets.bigcartel.com/product_images/395440956/MOCKUP+VINILO+CALIDO.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Music"
+      ]
+    },
+    {
+      "id": "110653845",
+      "name": "Camiseta JOKKI! LIVE TOUR 2025 manga corta",
+      "price": 9.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/camiseta-jokki-live-tour-2025-manga-corta",
+      "image": "https://assets.bigcartel.com/product_images/395441184/camiseta.png?auto=format&fit=max&w=360&h=360",
+      "variants": [
+        {
+          "name": "M",
+          "soldOut": true
+        },
+        {
+          "name": "S",
+          "soldOut": false
+        },
+        {
+          "name": "L",
+          "soldOut": true
+        },
+        {
+          "name": "XL",
+          "soldOut": true
+        }
+      ],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "110596071",
+      "name": "Vinilo JOKKI: The acoustic live sessions - Edición Japonesa",
+      "price": 19.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/vinilo-jokki-edicion-especial-japonesa",
+      "image": "https://assets.bigcartel.com/product_images/395441001/VINILO+FRIO.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": [
+        "Music"
+      ]
+    },
+    {
+      "id": "110764464",
+      "name": "JOKKI x American Socks ROJO",
+      "price": 4.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/jokki-x-american-socks-rojo",
+      "image": "https://assets.bigcartel.com/product_images/395441886/calcetines+calidos.png?auto=format&fit=max&w=360&h=360",
+      "variants": [
+        {
+          "name": "ROJO",
+          "soldOut": false
+        }
+      ],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "106526973",
+      "name": "jokkipantalón",
+      "price": 19.99,
+      "soldOut": false,
+      "url": "https://www.jokkishop.com/product/jokkipantalon",
+      "image": "https://assets.bigcartel.com/product_images/381195156/Dise%C3%B1o+sin+t%C3%ADtulo+_19_.png?auto=format&fit=max&w=360&h=360",
+      "variants": [
+        {
+          "name": "S",
+          "soldOut": false
+        }
+      ],
+      "categories": [
+        "Merch"
+      ]
+    },
+    {
+      "id": "117635712",
+      "name": "Solo necesitaba ir a Japón - EDICIÓN DELUXE",
+      "price": null,
+      "soldOut": true,
+      "url": "https://www.jokkishop.com/product/edici%C3%B3n-especial-sniaj",
+      "image": "https://assets.bigcartel.com/product_images/418947741/Pack.png?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": []
+    },
+    {
+      "id": "121718544",
+      "name": "Sudadera Edición Limitada — Live Tour 2025",
+      "price": null,
+      "soldOut": true,
+      "url": "https://www.jokkishop.com/product/sudadera-edici%C3%B3n-limitada-live-tour-2025",
+      "image": "https://assets.bigcartel.com/product_images/433255608/Gemini_Generated_Image_ca88hbca88hbca88.jpeg?auto=format&fit=max&w=360&h=360",
+      "variants": [],
+      "categories": []
+    }
+  ]
+}

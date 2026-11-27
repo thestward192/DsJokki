@@ -1,5 +1,5 @@
 import { copy } from '../data/copy'
-import { openExternal, products, SHOP_URL, socials } from '../data/links'
+import { formatPrice, openExternal, products, SHOP_URL, socials } from '../data/links'
 import { album, isAvailable, songs } from '../data/songs'
 import { AlbumArt } from './os/AlbumArt'
 import './simple.css'
@@ -61,7 +61,9 @@ export function SimplePage({ webgl, onBack }: { webgl: boolean; onBack: () => vo
         <ul className="simple__shop">
           {products.map((p) => (
             <li key={p.id}>
-              <button onClick={() => openExternal(p.url)}>{p.name}</button>
+              <button onClick={() => openExternal(p.url)}>
+                {p.name} · {p.soldOut ? 'Agotado' : formatPrice(p)}
+              </button>
             </li>
           ))}
         </ul>

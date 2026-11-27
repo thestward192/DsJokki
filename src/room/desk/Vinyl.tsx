@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { copy } from '../../data/copy'
-import { openExternal, products } from '../../data/links'
+import { openExternal, roomProductUrl } from '../../data/links'
 import { palette } from '../../data/palette'
 import { BlobShadow } from '../../scene/BlobShadow'
 import { ToonMaterial } from '../../scene/ToonMaterial'
@@ -12,7 +12,7 @@ const SIZE = 0.31 // funda de 12"
 /** Vinilo del disco apoyado de pie, con el disco asomando. Clic → tienda. */
 export function Vinyl() {
   const cover = useMemo(() => coverTexture(), [])
-  const url = products.find((p) => p.id === 'vinilo')!.url
+  const url = roomProductUrl('vinilo')
 
   return (
     <Interactive label={copy.desk.vinyl} onActivate={() => openExternal(url)} tooltipY={0.4}>

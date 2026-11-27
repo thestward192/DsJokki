@@ -3,7 +3,7 @@ import { sfx } from '../audio/sfx'
 import type { ConsoleButton } from '../console/input'
 import { copy } from '../data/copy'
 import { isAvailable, songAvailableOn, songs, type Platform } from '../data/songs'
-import { openExternal, products, SHOP_URL, socials } from '../data/links'
+import { formatPrice, openExternal, products, SHOP_URL, socials } from '../data/links'
 import { useAppStore, type Quality } from './useAppStore'
 import { useConsoleStore } from './useConsoleStore'
 import { usePlayerStore } from './usePlayerStore'
@@ -23,7 +23,7 @@ export interface Dialog {
   choices?: string[]
   choice?: number
   /** Qué hacer al confirmar una opción */
-  action?: { type: 'play-song'; song: number } | { type: 'play-album' }
+  action?: { type: 'play-song'; song: number } | { type: 'play-album' } | { type: 'buy'; url: string }
   /** El efecto máquina de escribir terminó */
   done: boolean
 }
@@ -148,6 +148,13 @@ export const useOsStore = create<OsState>((set, get) => {
   /** Resolución de un diálogo con opciones */
   const confirmDialog = (d: Dialog) => {
     if (!d.action || d.choice === undefined) return closeDialog()
+    // TIENDA: "SÍ" abre la página de ese producto en la tienda (otra pestaña)
+    if (d.action.type === 'buy') {
+      if (d.choice !== 0) return closeDialog()
+      openExternal(d.action.url)
+      openDialog(info(copy.tienda.opening))
+      return
+    }
     const platform: Platform = d.choice === 0 ? 'youtube' : 'spotify'
     useSettingsStore.getState().set('platform', platform)
     const player = usePlayerStore.getState()
@@ -192,10 +199,23 @@ export const useOsStore = create<OsState>((set, get) => {
         openDialog(platformDialog(`«${songs[index].title}».`, { type: 'play-song', song: index }))
         break
       }
-      case 'tienda':
+      case 'tienda': {
+        // Confirmar antes de salir del sitio; agotado → ofrecer verlo igualmente
+        const p = products[index]
         sfx.confirm()
-        openExternal(products[index]?.url ?? SHOP_URL)
+        if (!p) {
+          openExternal(SHOP_URL)
+          break
+        }
+        openDialog({
+          text: p.soldOut ? copy.tienda.soldOutQuestion(p.name) : copy.tienda.buyQuestion(p.name, formatPrice(p)),
+          choices: [copy.tienda.yes, copy.tienda.no],
+          choice: 0,
+          action: { type: 'buy', url: p.url },
+          done: false,
+        })
         break
+      }
       case 'redes': {
         const link = socials[index]
         sfx.confirm()

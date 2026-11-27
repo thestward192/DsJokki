@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { copy } from '../data/copy'
-import { openExternal, products } from '../data/links'
+import { openExternal, roomProductUrl } from '../data/links'
 import { palette } from '../data/palette'
 import { HoverOutline, Interactive } from './desk/Interactive'
 import { JP_FONT, makeCanvasTexture } from '../scene/canvasTexture'
@@ -17,7 +17,7 @@ import { getToonGradient } from '../scene/toon'
 export function ClothesRack({ position = [2.6, 0, -0.75] as [number, number, number] }) {
   return (
     <group position={position} rotation-y={-1.2}>
-      <Interactive label={copy.desk.clothes} onActivate={() => openExternal(products.find((p) => p.id === 'camiseta')!.url)} tooltipY={1.75} lift={0.02}>
+      <Interactive label={copy.desk.clothes} onActivate={() => openExternal(roomProductUrl('camiseta'))} tooltipY={1.75} lift={0.02}>
         {/* Estructura: patas con base, barra y remates */}
         {[-0.4, 0.4].map((x) => (
           <group key={x}>

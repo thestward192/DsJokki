@@ -14,7 +14,7 @@ export const copy = {
     disco: { label: 'DISCO', hint: 'Escucha el disco completo de principio a fin.' },
     lista: { label: 'LISTA', hint: 'Las 7 canciones. Elige una y dale caña.' },
     diario: { label: 'DIARIO', hint: 'Notas del viaje. Una por canción.' },
-    tienda: { label: 'TIENDA', hint: 'Vinilo, camiseta, stickers… lo bueno.' },
+    tienda: { label: 'TIENDA', hint: 'Merch y vinilos de verdad. Elige uno y te llevo a la tienda.' },
     jokki: { label: 'JOKKI', hint: 'Ficha de personaje. Stats 100% reales.' },
     ajustes: { label: 'AJUSTE', hint: 'Color de la consola, sonido, texto y más.' },
     secreto: { label: '???', hint: '¿Qué será esto? Está cerrado con candado…' },
@@ -63,8 +63,15 @@ export const copy = {
 
   tienda: {
     title: 'TIENDA',
-    cta: 'A: VER EN LA TIENDA',
+    cta: 'A: COMPRAR · ▲▼ ELEGIR',
     price: 'Precio',
+    soldOut: 'AGOTADO',
+    sizes: 'Tallas',
+    buyQuestion: (name: string, price: string) => `«${name}»${price ? ` · ${price}` : ''}. ¿Ir a la tienda a comprarlo?`,
+    soldOutQuestion: (name: string) => `«${name}» está agotado. ¿Verlo en la tienda igualmente?`,
+    yes: 'SÍ, IR',
+    no: 'NO',
+    opening: '¡Abriendo la tienda en otra pestaña!',
   },
 
   jokki: {

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { copy } from '../../data/copy'
 import { useBeatCss } from '../../player/beat'
 import { formatTime, usePlayerStore } from '../../store/usePlayerStore'
-import { products, socials } from '../../data/links'
+import { formatPrice, products, socials } from '../../data/links'
 import { album, isAvailable, songs } from '../../data/songs'
 import { useOsStore } from '../../store/useOsStore'
 import { CONSOLE_COLORS, useSettingsStore } from '../../store/useSettingsStore'
@@ -71,16 +71,26 @@ export function TopScreen() {
       break
     case 'tienda': {
       const p = products[index]
+      // Ficha del producto: foto real de la tienda, nombre, precio y tallas
       content = (
-        <div className="os-top-detail">
-          <div className="os-product" style={{ background: p.color }}>
-            <PixelIcon name="tienda" size={56} />
+        <div className="os-top-detail os-shop">
+          <div className={`os-product os-product--photo${p.soldOut ? ' is-soldout' : ''}`}>
+            {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <PixelIcon name="tienda" size={56} />}
+            {p.soldOut && <span className="os-product__stamp">{copy.tienda.soldOut}</span>}
           </div>
           <div>
-            <p className="os-big">{p.name}</p>
-            <p className="os-dim">
-              {copy.tienda.price}: {isAvailable(p.price) ? p.price : copy.common.soon}
-            </p>
+            <p className="os-shop__name">{p.name}</p>
+            <p className="os-shop__price">{p.soldOut ? copy.tienda.soldOut : formatPrice(p)}</p>
+            {p.variants.length > 0 && (
+              <p className="os-small os-dim">
+                {copy.tienda.sizes}:{' '}
+                {p.variants.map((v) => (
+                  <span key={v.name} className={v.soldOut ? 'os-variant is-out' : 'os-variant'}>
+                    {v.name}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </div>
       )

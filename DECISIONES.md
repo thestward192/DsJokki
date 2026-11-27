@@ -438,3 +438,27 @@ Nuevo componente `room/JapanDecor.tsx` (procedural y original; un subcomponente 
 - **Consola abierta quemada en blanco** (captura del cliente: el lado izquierdo de la carcasa se veía blanco, sobre todo en color blanco y calidad alta):
   - La lámpara del escritorio, que está pegada a la consola, baja de 7.5 a 2.2 con un fundido mientras la consola está abierta, y vuelve al cerrarla.
   - La luz de relleno baja de 1.8 a 0.9.
+
+---
+
+## Tienda real en la app TIENDA de la consola (petición del cliente)
+
+- **Origen de los datos**: la tienda de Jokki (jokkishop.com) es **Big Cartel** y publica su catálogo en `/products.json`.
+  - El navegador **no puede leerlo** desde otra web, porque la tienda no envía cabeceras CORS (comprobado).
+  - Por eso se sincroniza con un script, igual que el resto de datos del proyecto: `npm run sync:shop` (`scripts/sync-shop.mjs`) genera `src/data/shop.json`.
+  - El archivo guarda nombre, precio, agotado, URL de la página del producto, foto, tallas con existencias y categorías.
+  - **Hay que volver a ejecutarlo** cuando cambien productos, precios o existencias (por ejemplo, antes de publicar).
+  - Sincronizado el 2026-11-27: 12 productos, 10 disponibles y 2 agotados.
+- **Fotos**: se cargan del CDN de Big Cartel a 360 px (ligeras para la pantalla de 320×240). No se copian al repositorio.
+- **App TIENDA**:
+  - **Abajo**: lista con nombre y precio en euros (formato es-ES, "9,99 €"), o AGOTADO en naranja. Disponibles primero y agotados al final.
+  - **Arriba**: ficha con la foto real, el nombre (hasta 3 líneas), el precio y las tallas. Las agotadas salen tachadas y atenuadas. Un producto agotado lleva la foto en gris y el sello "AGOTADO".
+  - **A** (o tocar la fila) abre un diálogo: «Producto» · precio. ¿Ir a la tienda a comprarlo? SÍ, IR / NO. Con **SÍ** se abre **la página de ese producto** en otra pestaña, y la consola muestra "¡Abriendo la tienda en otra pestaña!".
+  - Si el producto está agotado, el diálogo ofrece verlo en la tienda igualmente.
+  - Se pregunta antes de salir del sitio para no abrir pestañas por un toque accidental.
+- **Objetos de la habitación** (`roomProductUrl`) ahora llevan a su producto real, no a la portada. Si un producto deja de existir, vuelven a la portada.
+  - Vinilo → Vinilo JOKKI: The acoustic live sessions.
+  - Camiseta del perchero → Camiseta JOKKI! LIVE TOUR 2025.
+  - Stickers → STICKERPACK.
+  - Peluche → Peluche Pamaru.
+- **Versión simple**: la lista de la tienda muestra el precio o "Agotado" y enlaza a cada producto.

@@ -1,5 +1,5 @@
 import { copy } from '../../data/copy'
-import { openExternal, products } from '../../data/links'
+import { openExternal, roomProductUrl } from '../../data/links'
 import { palette } from '../../data/palette'
 import { BlobShadow } from '../../scene/BlobShadow'
 import { ToonMaterial } from '../../scene/ToonMaterial'
@@ -7,7 +7,7 @@ import { HoverOutline, Interactive } from './Interactive'
 
 /** Peluche-llavero del gato (el que se vende). Clic → tienda. */
 export function Plush() {
-  const url = products.find((p) => p.id === 'peluche')!.url
+  const url = roomProductUrl('peluche')
   return (
     <Interactive label={copy.desk.plush} onActivate={() => openExternal(url)} tooltipY={0.17}>
       <BlobShadow width={0.12} depth={0.1} opacity={0.4} />

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { copy } from '../../data/copy'
-import { openExternal, products } from '../../data/links'
+import { openExternal, roomProductUrl } from '../../data/links'
 import { HoverOutline, Interactive } from './Interactive'
 import { stickerTexture } from './textures'
 
@@ -13,7 +13,7 @@ const STICKERS: { kind: 'gato' | 'estrella' | 'sol'; x: number; z: number; r: nu
 /** Stickers pegados en la mesa (los mismos de la tienda). Clic → tienda. */
 export function Stickers() {
   const textures = useMemo(() => STICKERS.map((s) => stickerTexture(s.kind)), [])
-  const url = products.find((p) => p.id === 'stickers')!.url
+  const url = roomProductUrl('stickers')
 
   return (
     <Interactive label={copy.desk.stickers} onActivate={() => openExternal(url)} lift={0.004}>
