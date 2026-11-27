@@ -1,4 +1,5 @@
 import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react'
+import { GAME_HELD_KEY } from '../console/input'
 import { copy } from '../data/copy'
 import { useAppStore } from '../store/useAppStore'
 import { getGame } from './Game'
@@ -36,11 +37,14 @@ export function GameCanvas({ className }: { className?: string }) {
 export function useGameKeys() {
   useEffect(() => {
     const game = getGame()
-    const down = (e: KeyboardEvent) => game.keyDown(e.key)
-    const up = (e: KeyboardEvent) => game.keyUp(e.key)
+    // WASD cuenta como las flechas para lo que se mantiene (andar, agacharse)
+    const key = (e: KeyboardEvent) => GAME_HELD_KEY[e.key] ?? e.key
+    const down = (e: KeyboardEvent) => game.keyDown(key(e))
+    const up = (e: KeyboardEvent) => game.keyUp(key(e))
     const blur = () => {
       game.keyUp('ArrowLeft')
       game.keyUp('ArrowRight')
+      game.keyUp('ArrowDown')
     }
     // Pestaña oculta → pausa automática
     const vis = () => {

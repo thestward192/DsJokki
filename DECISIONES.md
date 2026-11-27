@@ -562,3 +562,15 @@ Revisión en vertical (375×812), en móvil en apaisado (740×360) y en escritor
   - Mientras no se tenga el premio, la app ??? muestra el progreso: "Juego de Pamaru: n/21 notas".
 - **Interfaz**: en el jefe no se muestran notas en el marcador. Hay una pantalla de inicio propia ("JEFE FINAL · El Gran Bajón" con un consejo) y se desbloquea al pasar el nivel 3.
 - **Pendiente del cliente**: el contenido exclusivo de ??? sigue PENDIENTE. Por ahora el premio del juego es su contenido cuando se gana; el "Próximamente…" queda para quien llega solo con la combinación.
+
+## Juego — Controles WASD + espacio (petición del cliente)
+
+- Mientras se juega (app JUEGO), se miran primero las teclas del juego (`GAME_KEY_MAP` en `console/input.ts`):
+  - **A / D**: moverse.
+  - **ESPACIO** o **W**: saltar o inflarse; también empieza la partida y pasa de pantalla.
+  - **S**: agacharse, pisotón o eco.
+  - **P**: pausa.
+- Siguen funcionando las flechas, Z / Enter y Esc / X (salir).
+- Fuera del juego, la consola funciona como siempre: espacio = START y S = SELECT.
+- Para lo que se **mantiene** (andar, agacharse), A, D y S cuentan como las flechas (`GAME_HELD_KEY`).
+- Textos de ayuda y de pausa actualizados.

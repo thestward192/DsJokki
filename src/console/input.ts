@@ -38,3 +38,25 @@ export const KEY_MAP: Record<string, ConsoleButton> = {
   s: 'SELECT',
   S: 'SELECT',
 }
+
+/**
+ * Teclas del JUEGO de Pamaru (se miran antes que KEY_MAP mientras se juega):
+ * WASD para moverse, ESPACIO para saltar/inflarse y P para pausar.
+ * Las flechas, Z/Enter (A) y Esc/X (B, salir) siguen funcionando igual.
+ */
+export const GAME_KEY_MAP: Record<string, ConsoleButton> = {
+  a: 'left',
+  A: 'left',
+  d: 'right',
+  D: 'right',
+  w: 'up',
+  W: 'up',
+  s: 'down',
+  S: 'down',
+  ' ': 'A',
+  p: 'START',
+  P: 'START',
+}
+
+/** Tecla física → la flecha equivalente (para saber qué se MANTIENE pulsado). */
+export const GAME_HELD_KEY: Record<string, string> = { a: 'ArrowLeft', A: 'ArrowLeft', d: 'ArrowRight', D: 'ArrowRight', s: 'ArrowDown', S: 'ArrowDown' }
